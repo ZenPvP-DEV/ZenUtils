@@ -1,0 +1,52 @@
+# Auto Announcements Module Configuration
+# This file contains all settings related to the Auto Announcements module
+
+# Enable/disable auto announcements
+enabled: true
+
+# Interval between announcements (in seconds)
+interval: 300
+
+# Random order of announcements
+random: true
+
+# List of announcements (supports PlaceholderAPI and masked clickable links)
+# Format for masked links: [display_text](full_url)
+# Example: Visit our [website](https://example.com) for more info!
+# You can now define multiple lines per announcement type
+messages:
+  welcome:
+    - "&6[Server] &eWelcome to our server!"
+    - "&6[Server] &eThere are currently &b%server_online%&e players online!"
+    - " "
+  
+  website:
+    - "&6[Server] &eVisit our [website](https://example.com) for more information!"
+    - "&6[Server] &eStay updated with all the latest news and updates!"
+    - " "
+  
+  discord:
+    - "&6[Server] &eJoin our Discord at [discord.gg/example](https://discord.gg/example)"
+    - "&6[Server] &eChat with other players and get support!"
+    - " "
+  
+  rules:
+    - "&6[Server] &eRemember to follow the rules and have fun!"
+    - "&6[Server] &eType &b/rules&e to read our server rules!"
+    - " "
+  
+  help:
+    - "&6[Server] &eUse &b/help&e to see available commands!"
+    - "&6[Server] &eNeed assistance? Ask our friendly staff!"
+    - " "
+  
+  store:
+    - "&6[Server] &eCheck out our [store](https://store.example.com) for awesome perks!"
+    - "&6[Server] &eSupport the server and get exclusive benefits!"
+    - " "
+
+# Alternative format for simple single-line messages (still supported)
+# simple_messages:
+#   - "&6[Server] &eWelcome to our server! There are currently &b%server_online%&e players online!"
+#   - "&6[Server] &eVisit our [website](https://example.com) for more information!"
+#   - "&6[Server] &eJoin our Discord at [discord.gg/example](https://discord.gg/example) to chat with other players!"

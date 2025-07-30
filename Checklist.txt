@@ -1,0 +1,9 @@
+[X] hovering a name in chat shows 2 extra lines that shouldnt be there ("player information" and "Name: <name>")
+[?] player-hover-info does not display when player has nick
+[X] with tag or title, &8&l does not format correctly
+[ ] hex does not work on player-hover-info
+[ ] "/is [chat|withdraw]" do not work with SuperiorSkyblock2
+[ ] "/gang chat" does not work either, should cancel message from main chat
+[ ] "Amount" and "Type" should not display in chat item
+[ ] pagination on GUIs allows the user to click items outside the GUI
+[ ] remove-tag, remove-title, hex-item, and reset-item do not properly process

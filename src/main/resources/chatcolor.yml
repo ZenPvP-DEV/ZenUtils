@@ -1,0 +1,246 @@
+# Chat Color Module Configuration
+# This file contains all settings related to the Chat Color module
+
+# Enable/disable chat colors
+enabled: true
+
+# GUI Configuration
+gui:
+  title: "&6&lChat Colors"
+  size: 54
+  # Enable/disable pagination
+  pagination:
+    enabled: true
+    # Navigation item slots (always displayed when pagination is enabled)
+    previous-page-slot: 45  # Previous page button
+    next-page-slot: 53      # Next page button
+    page-info-slot: 49      # Page information display
+    # Navigation item names (can be customized)
+    next-page:
+      material: ARROW
+      name: "&7Next Page »"
+      lore:
+        - "&7Click to go to the next page"
+    previous-page:
+      material: ARROW
+      name: "&7« Previous Page"
+      lore:
+        - "&7Click to go to the previous page"
+    page-info:
+      material: PAPER
+      name: "&6Page %current% of %total%"
+      lore:
+        - "&7You are viewing page %current%"
+  # Items in the GUI
+  reset-item:
+    material: BARRIER
+    slot: 0  # You can change this slot
+    name: "&c&lReset Color"
+    lore:
+      - "&7Click to reset your chat color"
+      - "&7to the default color."
+  hex-item:
+    material: NAME_TAG
+    slot: 1  # You can change this slot
+    name: "&d&lHEX Color"
+    lore:
+      - "&7Click to set a custom HEX color"
+      - "&7Use format: #RRGGBB"
+      - "&7Example: #FF5555"
+  separator:
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+    # List of slots where separators/fillers should be placed
+    # You can add as many slots as you want to fill empty spaces
+    slots: [2, 8, 17, 26, 35, 44, 46, 47, 48, 50, 51, 52]
+
+# Available colors (permission: zenutils.chatcolor.colorname)
+colors:
+  red:
+    code: "&c"
+    material: RED_WOOL
+    name: "&c&lRED"
+    slot: 3  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.red"
+  green:
+    code: "&a"
+    material: GREEN_WOOL
+    name: "&a&lGREEN"
+    slot: 4  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.green"
+  blue:
+    code: "&9"
+    material: BLUE_WOOL
+    name: "&9&lBLUE"
+    slot: 5  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.blue"
+  yellow:
+    code: "&e"
+    material: YELLOW_WOOL
+    name: "&e&lYELLOW"
+    slot: 6  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.yellow"
+  purple:
+    code: "&d"
+    material: PURPLE_WOOL
+    name: "&d&lPURPLE"
+    slot: 7  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.purple"
+  aqua:
+    code: "&b"
+    material: CYAN_WOOL
+    name: "&b&lAQUA"
+    slot: 9  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.aqua"
+  white:
+    code: "&f"
+    material: WHITE_WOOL
+    name: "&f&lWHITE"
+    slot: 10  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.white"
+  gray:
+    code: "&7"
+    material: GRAY_WOOL
+    name: "&7&lGRAY"
+    slot: 11  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.gray"
+  dark_red:
+    code: "&4"
+    material: RED_WOOL
+    name: "&4&lDARK RED"
+    slot: 12  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.dark_red"
+  dark_green:
+    code: "&2"
+    material: GREEN_WOOL
+    name: "&2&lDARK GREEN"
+    slot: 13  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.dark_green"
+  dark_blue:
+    code: "&1"
+    material: BLUE_WOOL
+    name: "&1&lDARK BLUE"
+    slot: 14  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.dark_blue"
+  gold:
+    code: "&6"
+    material: ORANGE_WOOL
+    name: "&6&lGOLD"
+    slot: 15  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.gold"
+  dark_purple:
+    code: "&5"
+    material: PURPLE_WOOL
+    name: "&5&lDARK PURPLE"
+    slot: 16  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.dark_purple"
+  dark_aqua:
+    code: "&3"
+    material: CYAN_WOOL
+    name: "&3&lDARK AQUA"
+    slot: 18  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.dark_aqua"
+  black:
+    code: "&0"
+    material: BLACK_WOOL
+    name: "&0&lBLACK"
+    slot: 19  # Specific slot for this color
+    lore:
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.black"
+
+# Gradient colors (permission: zenutils.chatcolor.gradient)
+gradients:
+  fire:
+    colors: ["#FF0000", "#FF6600", "#FFFF00"]  # Red to Orange to Yellow using hex codes
+    material: BLAZE_POWDER
+    name: "&#FF0000&l&nF&#FF3300I&#FF6600R&#FF9900E"
+    slot: 20  # Specific slot for this gradient
+    lore:
+      - "&7A fiery gradient from red to yellow"
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.gradient"
+  ocean:
+    colors: ["#000080", "#0066CC", "#00CCFF"]  # Dark Blue to Blue to Light Blue using hex codes
+    material: PRISMARINE_SHARD
+    name: "&#000080&l&nO&#003399C&#0066CCE&#0099FFA&#00CCFFn"
+    slot: 21  # Specific slot for this gradient
+    lore:
+      - "&7An oceanic gradient from dark blue to aqua"
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.gradient"
+  forest:
+    colors: ["#006600", "#00CC00", "#CCFF00"]  # Dark Green to Green to Light Green using hex codes
+    material: OAK_LEAVES
+    name: "&#006600&l&nF&#009900O&#00CC00R&#66FF00E&#CCFF00S&#CCFF00T"
+    slot: 22  # Specific slot for this gradient
+    lore:
+      - "&7A forest gradient from dark green to yellow"
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.gradient"
+  sunset:
+    colors: ["#800080", "#FF00FF", "#FF6600"]  # Purple to Magenta to Orange using hex codes
+    material: MAGMA_CREAM
+    name: "&#800080&l&nS&#AA00AAU&#FF00FFN&#FF3333S&#FF6600E&#FF9900T"
+    slot: 23  # Specific slot for this gradient
+    lore:
+      - "&7A sunset gradient from purple to gold"
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.gradient"
+  rainbow:
+    colors: ["#FF0000", "#FF6600", "#FFFF00", "#00FF00", "#00FFFF", "#0066FF", "#8000FF"]  # Full rainbow using hex codes
+    material: PRISMARINE_CRYSTALS
+    name: "&#FF0000&l&nR&#FF6600A&#FFFF00I&#00FF00N&#00FFFFB&#0066FFO&#8000FFW"
+    slot: 24  # Specific slot for this gradient
+    lore:
+      - "&7A beautiful rainbow gradient"
+      - "&7Click to set this as your"
+      - "&7chat color."
+    permission: "zenutils.chatcolor.gradient"

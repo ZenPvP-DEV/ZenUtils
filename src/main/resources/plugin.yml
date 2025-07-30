@@ -1,0 +1,162 @@
+name: ZenUtils
+version: '1.0.0'
+main: com.mchelpers.zenutils.ZenUtils
+api-version: 1.20
+author: MCHelpers
+description: A modular utility plugin for Minecraft servers
+softdepend: [LuckPerms, PlaceholderAPI, EssentialsX, Vault]
+
+commands:
+  zenutils:
+    description: Main ZenUtils command
+    aliases: [zu]
+    usage: /zenutils [reload|help]
+    permission: zenutils.admin
+  chatcolor:
+    description: Manage chat colors
+    aliases: [cc]
+    usage: /chatcolor [gui|list|set|hex|reset]
+    permission: zenutils.chatcolor.use
+  tags:
+    description: Manage player tags
+    aliases: [tag]
+    usage: /tags [gui|list|set|reset|help]
+    permission: zenutils.tags.use
+  titles:
+    description: Manage player titles
+    aliases: [title]
+    usage: /titles [gui|list|set|reset|help]
+    permission: zenutils.titles.use
+
+permissions:
+  zenutils.*:
+    description: Gives access to all ZenUtils features
+    children:
+      zenutils.admin: true
+      zenutils.chatcolor.*: true
+      zenutils.chatitem.*: true
+      zenutils.tags.*: true
+      zenutils.titles.*: true
+  zenutils.admin:
+    description: Access to admin commands
+    default: op
+  zenutils.chatcolor.*:
+    description: Access to all chat color features
+    children:
+      zenutils.chatcolor.use: true
+      zenutils.chatcolor.gradient: true
+      zenutils.chatcolor.hex: true
+  zenutils.chatcolor.use:
+    description: Use chat colors
+    default: true
+  zenutils.chatcolor.gradient:
+    description: Use gradient chat colors
+    default: false
+  zenutils.chatcolor.hex:
+    description: Use HEX chat colors
+    default: false
+  zenutils.chatitem.*:
+    description: Access to all chat item features
+    children:
+      zenutils.chatitem.item: true
+      zenutils.chatitem.inventory: true
+      zenutils.chatitem.enderchest: true
+  zenutils.chatitem.item:
+    description: Show item in chat
+    default: true
+  zenutils.chatitem.inventory:
+    description: Show inventory in chat
+    default: true
+  zenutils.chatitem.enderchest:
+    description: Show ender chest in chat
+    default: true
+  zenutils.tags.*:
+    description: Access to all tag features
+    children:
+      zenutils.tags.use: true
+  zenutils.tags.use:
+    description: Use the tags system
+    default: true
+  zenutils.titles.*:
+    description: Access to all title features
+    children:
+      zenutils.titles.use: true
+  zenutils.titles.use:
+    description: Use the titles system
+    default: true
+  # Individual tag permissions - these are examples
+  # You can add more permissions for specific tags as needed
+  zenutils.tags.vip:
+    description: Use the VIP tag
+    default: false
+  zenutils.tags.mvp:
+    description: Use the MVP tag
+    default: false
+  zenutils.tags.helper:
+    description: Use the Helper tag
+    default: false
+  zenutils.tags.moderator:
+    description: Use the Moderator tag
+    default: false
+  zenutils.tags.admin:
+    description: Use the Admin tag
+    default: false
+  zenutils.tags.builder:
+    description: Use the Builder tag
+    default: false
+  zenutils.tags.warrior:
+    description: Use the Warrior tag
+    default: false
+  zenutils.tags.explorer:
+    description: Use the Explorer tag
+    default: false
+  zenutils.tags.veteran:
+    description: Use the Veteran tag
+    default: false
+  zenutils.tags.newbie:
+    description: Use the Newbie tag
+    default: true
+  zenutils.tags.event:
+    description: Use the Event tag
+    default: false
+  zenutils.tags.winner:
+    description: Use the Winner tag
+    default: false
+  # Individual title permissions - these are examples
+  # You can add more permissions for specific titles as needed
+  zenutils.titles.developer:
+    description: Use the Developer title
+    default: false
+  zenutils.titles.architect:
+    description: Use the Architect title
+    default: false
+  zenutils.titles.champion:
+    description: Use the Champion title
+    default: false
+  zenutils.titles.legend:
+    description: Use the Legend title
+    default: false
+  zenutils.titles.craftsman:
+    description: Use the Craftsman title
+    default: false
+  zenutils.titles.miner:
+    description: Use the Miner title
+    default: false
+  zenutils.titles.farmer:
+    description: Use the Farmer title
+    default: false
+  zenutils.titles.scholar:
+    description: Use the Scholar title
+    default: false
+  zenutils.titles.guardian:
+    description: Use the Guardian title
+    default: false
+  zenutils.titles.merchant:
+    description: Use the Merchant title
+    default: false
+  zenutils.titles.phoenix:
+    description: Use the Phoenix title
+    default: false
+  zenutils.titles.mystic:
+    description: Use the Mystic title
+    default: false

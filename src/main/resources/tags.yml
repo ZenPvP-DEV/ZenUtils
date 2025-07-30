@@ -1,0 +1,219 @@
+# Tags Configuration File
+# Configure player tags that can be unlocked and displayed in chat
+
+# GUI Configuration
+gui:
+  title: "&6&lPlayer Tags"
+  size: 54
+  # Enable/disable pagination
+  pagination:
+    enabled: true
+    # Navigation item slots (always displayed when pagination is enabled)
+    previous-page-slot: 45  # Previous page button
+    next-page-slot: 53      # Next page button
+    page-info-slot: 49      # Page information display
+    # Navigation item names (can be customized)
+    next-page:
+      material: ARROW
+      name: "&7Next Page »"
+      lore:
+        - "&7Click to go to the next page"
+    previous-page:
+      material: ARROW
+      name: "&7« Previous Page"
+      lore:
+        - "&7Click to go to the previous page"
+    page-info:
+      material: PAPER
+      name: "&6Page %current% of %total%"
+      lore:
+        - "&7You are viewing page %current%"
+  # Remove Tag item configuration
+  remove-tag:
+    material: BARRIER
+    slot: 0  # You can change this slot
+    name: "&c&lRemove Tag"
+    lore:
+      - "&7Click to remove your current tag"
+      - "&7and go back to no tag."
+  separator:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 26, 27, 35, 36, 44, 46, 47, 48, 50, 51, 52]
+  # Custom lore for locked tags (when player doesn't have permission)
+  locked-lore:
+    - "&c&l✗ LOCKED"
+    - ""
+    - "&7You don't have permission"
+    - "&7to use this tag!"
+    - ""
+    - "&7Required Permission:"
+    - "&f%permission%"
+    - ""
+    - "&7Contact an administrator"
+    - "&7to unlock this tag."
+
+# Available Tags
+# Each tag requires a permission to unlock: zenutils.tags.<tag_id>
+tags:
+  
+  # VIP Tags
+  vip:
+    display: "&6[VIP]"
+    material: "GOLD_INGOT"
+    name: "&6&lVIP Tag"
+    slot: 1  # Specific slot for this tag
+    lore:
+      - "&7A special tag for VIP players"
+      - "&7Show off your VIP status!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.vip"
+    enabled: true
+    
+  mvp:
+    display: "&b[MVP]"
+    material: "DIAMOND"
+    name: "&b&lMVP Tag"
+    slot: 2  # Specific slot for this tag
+    lore:
+      - "&7The prestigious MVP tag"
+      - "&7For the most valuable players!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.mvp"
+    enabled: true
+    
+  # Staff Tags
+  helper:
+    display: "&a[Helper]"
+    material: "EMERALD"
+    name: "&a&lHelper Tag"
+    slot: 3  # Specific slot for this tag
+    lore:
+      - "&7Helper staff tag"
+      - "&7For those who help the community"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.helper"
+    enabled: true
+    
+  moderator:
+    display: "&c[Mod]"
+    material: "REDSTONE"
+    name: "&c&lModerator Tag"
+    slot: 4  # Specific slot for this tag
+    lore:
+      - "&7Moderator staff tag"
+      - "&7Keep the peace!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.moderator"
+    enabled: true
+    
+  admin:
+    display: "&4[Admin]"
+    material: "NETHER_STAR"
+    name: "&4&lAdmin Tag"
+    slot: 5  # Specific slot for this tag
+    lore:
+      - "&7Administrator tag"
+      - "&7The highest rank!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.admin"
+    enabled: true
+    
+  # Achievement Tags
+  builder:
+    display: "&e[Builder]"
+    material: "BRICKS"
+    name: "&e&lBuilder Tag"
+    slot: 6  # Specific slot for this tag
+    lore:
+      - "&7For the creative builders"
+      - "&7Show off your building skills!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.builder"
+    enabled: true
+    
+  warrior:
+    display: "&c[Warrior]"
+    material: "IRON_SWORD"
+    name: "&c&lWarrior Tag"
+    slot: 7  # Specific slot for this tag
+    lore:
+      - "&7For the brave warriors"
+      - "&7Battle-tested and proven!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.warrior"
+    enabled: true
+    
+  explorer:
+    display: "&2[Explorer]"
+    material: "COMPASS"
+    name: "&2&lExplorer Tag"
+    slot: 8  # Specific slot for this tag
+    lore:
+      - "&7For those who love to explore"
+      - "&7Adventure awaits!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.explorer"
+    enabled: true
+    
+  # Special Tags
+  veteran:
+    display: "&5[Veteran]"
+    material: "CLOCK"
+    name: "&5&lVeteran Tag"
+    slot: 19  # Specific slot for this tag
+    lore:
+      - "&7For long-time players"
+      - "&7Experience counts!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.veteran"
+    enabled: true
+    
+  newbie:
+    display: "&f[Newbie]"
+    material: "PAPER"
+    name: "&f&lNewbie Tag"
+    slot: 20  # Specific slot for this tag
+    lore:
+      - "&7For new players"
+      - "&7Everyone starts somewhere!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.newbie"
+    enabled: true
+    
+  # Event Tags
+  event:
+    display: "&d[Event]"
+    material: "FIREWORK_ROCKET"
+    name: "&d&lEvent Tag"
+    slot: 21  # Specific slot for this tag
+    lore:
+      - "&7Special event participant tag"
+      - "&7Limited time only!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.event"
+    enabled: true
+    
+  winner:
+    display: "&6[Winner]"
+    material: "GOLDEN_APPLE"
+    name: "&6&lWinner Tag"
+    slot: 22  # Specific slot for this tag
+    lore:
+      - "&7For competition winners"
+      - "&7Victory is yours!"
+      - ""
+      - "&eClick to select this tag"
+    permission: "zenutils.tags.winner"
+    enabled: true

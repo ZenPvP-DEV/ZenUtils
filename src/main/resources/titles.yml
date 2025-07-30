@@ -1,0 +1,219 @@
+# Titles Configuration File
+# Configure player titles that can be unlocked and displayed in chat
+
+# GUI Configuration
+gui:
+  title: "&6&lPlayer Titles"
+  size: 54
+  # Enable/disable pagination
+  pagination:
+    enabled: true
+    # Navigation item slots (always displayed when pagination is enabled)
+    previous-page-slot: 45  # Previous page button
+    next-page-slot: 53      # Next page button
+    page-info-slot: 49      # Page information display
+    # Navigation item names (can be customized)
+    next-page:
+      material: ARROW
+      name: "&7Next Page »"
+      lore:
+        - "&7Click to go to the next page"
+    previous-page:
+      material: ARROW
+      name: "&7« Previous Page"
+      lore:
+        - "&7Click to go to the previous page"
+    page-info:
+      material: PAPER
+      name: "&6Page %current% of %total%"
+      lore:
+        - "&7You are viewing page %current%"
+  # Remove Title item configuration
+  remove-title:
+    material: BARRIER
+    slot: 0  # You can change this slot
+    name: "&c&lRemove Title"
+    lore:
+      - "&7Click to remove your current title"
+      - "&7and go back to no title."
+  separator:
+    material: "BLUE_STAINED_GLASS_PANE"
+    name: " "
+    slots: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 26, 27, 35, 36, 44, 46, 47, 48, 50, 51, 52]
+  # Custom lore for locked titles (when player doesn't have permission)
+  locked-lore:
+    - "&c&l✗ LOCKED"
+    - ""
+    - "&7You don't have permission"
+    - "&7to use this title!"
+    - ""
+    - "&7Required Permission:"
+    - "&f%permission%"
+    - ""
+    - "&7Contact an administrator"
+    - "&7to unlock this title."
+
+# Available Titles
+# Each title requires a permission to unlock: zenutils.titles.<title_id>
+titles:
+  
+  # Professional Titles
+  developer:
+    display: "&3[Developer]"
+    material: "REDSTONE"
+    name: "&3&lDeveloper Title"
+    slot: 1  # Specific slot for this title
+    lore:
+      - "&7A title for skilled developers"
+      - "&7Code your way to greatness!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.developer"
+    enabled: true
+    
+  architect:
+    display: "&e[Architect]"
+    material: "GOLD_BLOCK"
+    name: "&e&lArchitect Title"
+    slot: 2  # Specific slot for this title
+    lore:
+      - "&7Master of construction and design"
+      - "&7Build amazing structures!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.architect"
+    enabled: true
+    
+  # Achievement Titles
+  champion:
+    display: "&6[Champion]"
+    material: "GOLDEN_SWORD"
+    name: "&6&lChampion Title"
+    slot: 3  # Specific slot for this title
+    lore:
+      - "&7For the ultimate champions"
+      - "&7Victory is your middle name!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.champion"
+    enabled: true
+    
+  legend:
+    display: "&5[Legend]"
+    material: "NETHERITE_SWORD"
+    name: "&5&lLegend Title"
+    slot: 4  # Specific slot for this title
+    lore:
+      - "&7Legendary status achieved"
+      - "&7Your name will be remembered!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.legend"
+    enabled: true
+    
+  # Skill-based Titles
+  craftsman:
+    display: "&a[Craftsman]"
+    material: "CRAFTING_TABLE"
+    name: "&a&lCraftsman Title"
+    slot: 5  # Specific slot for this title
+    lore:
+      - "&7Master of all crafts"
+      - "&7Create wonderful items!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.craftsman"
+    enabled: true
+    
+  miner:
+    display: "&8[Miner]"
+    material: "DIAMOND_PICKAXE"
+    name: "&8&lMiner Title"
+    slot: 6  # Specific slot for this title
+    lore:
+      - "&7Deep underground explorer"
+      - "&7Dig for precious resources!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.miner"
+    enabled: true
+    
+  farmer:
+    display: "&2[Farmer]"
+    material: "WHEAT"
+    name: "&2&lFarmer Title"
+    slot: 7  # Specific slot for this title
+    lore:
+      - "&7Provider of food and crops"
+      - "&7Feed the community!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.farmer"
+    enabled: true
+    
+  # Special Titles
+  scholar:
+    display: "&9[Scholar]"
+    material: "BOOK"
+    name: "&9&lScholar Title"
+    slot: 8  # Specific slot for this title
+    lore:
+      - "&7Seeker of knowledge and wisdom"
+      - "&7Knowledge is power!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.scholar"
+    enabled: true
+    
+  guardian:
+    display: "&b[Guardian]"
+    material: "SHIELD"
+    name: "&b&lGuardian Title"
+    slot: 19  # Specific slot for this title
+    lore:
+      - "&7Protector of the realm"
+      - "&7Stand guard against threats!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.guardian"
+    enabled: true
+    
+  merchant:
+    display: "&e[Merchant]"
+    material: "EMERALD"
+    name: "&e&lMerchant Title"
+    slot: 20  # Specific slot for this title
+    lore:
+      - "&7Master of trade and commerce"
+      - "&7Make profitable deals!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.merchant"
+    enabled: true
+    
+  # Rare Titles
+  phoenix:
+    display: "&c[Phoenix]"
+    material: "FIRE_CHARGE"
+    name: "&c&lPhoenix Title"
+    slot: 21  # Specific slot for this title
+    lore:
+      - "&7Rise from the ashes"
+      - "&7Reborn stronger than before!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.phoenix"
+    enabled: true
+    
+  mystic:
+    display: "&d[Mystic]"
+    material: "ENDER_EYE"
+    name: "&d&lMystic Title"
+    slot: 22  # Specific slot for this title
+    lore:
+      - "&7Master of mysterious arts"
+      - "&7Harness mystical powers!"
+      - ""
+      - "&eClick to select this title"
+    permission: "zenutils.titles.mystic"
+    enabled: true

@@ -1,0 +1,249 @@
+# ========================================
+#           ZenUtils Messages
+# ========================================
+# This file contains all messages used by the plugin
+# Supports color codes (&) and PlaceholderAPI placeholders
+# Use &#RRGGBB for hex colors (e.g., &#FF5555)
+
+# ========================================
+#         General Messages
+# ========================================
+prefix: "&8[&6ZenUtils&8] "
+no-permission: "&cYou don't have permission to use this command!"
+config-reloaded: "&aConfiguration reloaded successfully!"
+module-disabled: "&cThis module is currently disabled!"
+player-only: "&cThis command can only be used by players!"
+console-only: "&cThis command can only be used from console!"
+command-error: "&cAn error occurred while executing this command!"
+
+# ========================================
+#         Module Messages
+# ========================================
+modules:
+  enabled: "&aModule '&e%module%&a' is now enabled!"
+  disabled: "&cModule '&e%module%&c' is now disabled!"
+  reloaded: "&aModule '&e%module%&a' has been reloaded!"
+  status:
+    enabled: "&a&lENABLED"
+    disabled: "&c&lDISABLED"
+
+# ========================================
+#       Chat Module Messages
+# ========================================
+chat:
+  format-applied: "&aChat format has been applied!"
+  hover-enabled: "&aPlayer hover information is now enabled!"
+  hover-disabled: "&cPlayer hover information is now disabled!"
+  click-enabled: "&aClick-to-message feature is now enabled!"
+  click-disabled: "&cClick-to-message feature is now disabled!"
+
+# Player Name Interactions Configuration
+# Information shown when hovering over a player's name in chat
+# Supports PlaceholderAPI placeholders
+player-hover-info:
+  - "&7Level: &f%player_level%"
+  - "&7Balance: &f$%vault_eco_balance_formatted%"
+  - "&7Rank: &f%luckperms_primary_group_name%"
+  - "&7Online Time: &f%statistic_time_played%"
+  - ""
+  - "&eClick to send a private message!"
+
+# Message suggested when clicking on a player's name
+# %player% will be replaced with the clicked player's name
+player-click-message: "/msg %player% "
+
+# ========================================
+#      Chat Color Messages
+# ========================================
+chat-color:
+  set: "&aChat color set to: %color%"
+  reset: "&aChat color reset to default!"
+  list: "&eAvailable colors: &7%colors%"
+  invalid-color: "&cInvalid color! Use /chatcolor list to see available colors."
+  invalid-hex: "&cInvalid HEX color code! Use format: #RRGGBB (Example: #FF5555)"
+  no-permission-color: "&cYou don't have permission to use this color!"
+  no-permission-hex: "&cYou don't have permission to use HEX colors!"
+  no-permission-gradient: "&cYou don't have permission to use gradient colors!"
+  gui-opened: "&aChat color GUI opened!"
+  gui-title: "&6&lChat Colors"
+  color-preview: "&7Preview: %color%This is how your text will look!"
+  gradient-preview: "&7Gradient Preview: %gradient%This is how your gradient will look!"
+  not-unlocked: "&cYou haven't unlocked this chat color yet!"
+
+# Fixed the missing message - this was causing the error
+chat-color-set: "&aChat color set to: %color%"
+chat-color-reset: "&aChat color reset to default!"
+
+# ========================================
+#       Chat Item Messages
+# ========================================
+chat-item:
+  on-cooldown: "&cPlease wait &e%time%&c seconds before using this again!"
+  no-item-in-hand: "&cYou must have an item in your hand!"
+  no-permission-item: "&cYou don't have permission to show items in chat!"
+  no-permission-inventory: "&cYou don't have permission to show inventory in chat!"
+  no-permission-enderchest: "&cYou don't have permission to show ender chest in chat!"
+  inventory-empty: "&cYour inventory is empty!"
+  enderchest-empty: "&cYour ender chest is empty!"
+  item-displayed: "&aItem displayed in chat!"
+  inventory-displayed: "&aInventory displayed in chat!"
+  enderchest-displayed: "&aEnder chest displayed in chat!"
+
+# ========================================
+#         Tags Messages
+# ========================================
+tags:
+  set: "&aTag set to: %tag%"
+  reset: "&aTag removed successfully!"
+  invalid-tag: "&cInvalid tag! Use /tags list to see available tags."
+  no-permission-tag: "&cYou don't have permission to use this tag!"
+  gui-opened: "&aTags menu opened!"
+  no-tags-unlocked: "&cYou don't have any tags unlocked yet!"
+  list-header: "&eYour unlocked tags:"
+  gui-title: "&6&lPlayer Tags"
+  tag-locked: "&cThis tag is locked!"
+  tag-unlocked: "&aThis tag is available!"
+  not-unlocked: "&cYou haven't unlocked this tag yet!"
+  help:
+    - "&6&m────────────── &r &6Tags Help &6&m──────────────"
+    - "&e/tags &7- Open the tags selection menu"
+    - "&e/tags gui &7- Open the tags selection menu"
+    - "&e/tags list &7- List your unlocked tags"
+    - "&e/tags set <tag> &7- Set your active tag"
+    - "&e/tags reset &7- Remove your active tag"
+    - "&e/tags help &7- Show this help menu"
+    - "&6&m──────────────────────────────────────────"
+
+# ========================================
+#        Titles Messages
+# ========================================
+titles:
+  set: "&aTitle set to: %title%"
+  reset: "&aTitle removed successfully!"
+  invalid-title: "&cInvalid title! Use /titles list to see available titles."
+  no-permission-title: "&cYou don't have permission to use this title!"
+  gui-opened: "&aTitles menu opened!"
+  no-titles-unlocked: "&cYou don't have any titles unlocked yet!"
+  list-header: "&eYour unlocked titles:"
+  gui-title: "&6&lPlayer Titles"
+  title-locked: "&cThis title is locked!"
+  title-unlocked: "&aThis title is available!"
+  not-unlocked: "&cYou haven't unlocked this title yet!"
+  help:
+    - "&6&m────────────── &r &6Titles Help &6&m──────────────"
+    - "&e/titles &7- Open the titles selection menu"
+    - "&e/titles gui &7- Open the titles selection menu"
+    - "&e/titles list &7- List your unlocked titles"
+    - "&e/titles set <title> &7- Set your active title"
+    - "&e/titles reset &7- Remove your active title"
+    - "&e/titles help &7- Show this help menu"
+    - "&6&m──────────────────────────────────────────"
+
+# ========================================
+#    Auto Announcements Messages
+# ========================================
+announcements:
+  started: "&aAuto announcements have been started!"
+  stopped: "&cAuto announcements have been stopped!"
+  reloaded: "&aAuto announcements have been reloaded!"
+  no-messages: "&cNo announcement messages configured!"
+  invalid-interval: "&cInvalid announcement interval! Must be greater than 0."
+
+# ========================================
+#         Help Messages
+# ========================================
+help:
+  main:
+    - "&6&m────────────── &r &6ZenUtils Help &6&m──────────────"
+    - "&e/zenutils reload &7- Reload the plugin configuration"
+    - "&e/zenutils modules &7- Show detailed module status"
+    - "&e/zenutils help &7- Show this help menu"
+    - ""
+    - "&6&lModule Commands:"
+    - "&e/chatcolor &7- Manage your chat colors"
+    - "&e/tags &7- Manage your player tags"
+    - "&e/titles &7- Manage your player titles"
+    - ""
+    - "&6&lChat Features:"
+    - "&7Type &e[item] &7to show your held item"
+    - "&7Type &e[inv] &7to show your inventory"
+    - "&7Type &e[ender] &7to show your ender chest"
+    - "&6&m──────────────────────────────────────────"
+  
+  chatcolor:
+    - "&6&m────────────── &r &6Chat Color Help &6&m──────────────"
+    - "&e/chatcolor &7- Open color selection GUI"
+    - "&e/chatcolor gui &7- Open color selection GUI"
+    - "&e/chatcolor list &7- List available colors"
+    - "&e/chatcolor set <color> &7- Set your chat color"
+    - "&e/chatcolor hex <code> &7- Set a HEX chat color"
+    - "&e/chatcolor gradient <color1> <color2> &7- Set gradient"
+    - "&e/chatcolor reset &7- Reset to default color"
+    - "&e/chatcolor preview <color> &7- Preview a color"
+    - "&e/chatcolor help &7- Show this help menu"
+    - "&6&m──────────────────────────────────────────"
+
+# ========================================
+#         Success Messages
+# ========================================
+success:
+  data-saved: "&aData saved successfully!"
+  data-loaded: "&aData loaded successfully!"
+  file-created: "&aFile '&e%file%&a' created successfully!"
+  file-deleted: "&aFile '&e%file%&a' deleted successfully!"
+  permission-granted: "&aPermission '&e%permission%&a' granted!"
+  permission-removed: "&cPermission '&e%permission%&c' removed!"
+
+# ========================================
+#         Error Messages
+# ========================================
+errors:
+  file-not-found: "&cFile '&e%file%&c' not found!"
+  invalid-format: "&cInvalid format! Please check your input."
+  database-error: "&cDatabase error occurred. Please contact an administrator."
+  permission-error: "&cPermission system error. Please contact an administrator."
+  config-load-error: "&cError loading configuration file: &e%file%"
+  config-save-error: "&cError saving configuration file: &e%file%"
+  unknown-error: "&cAn unknown error occurred. Please try again."
+
+# ========================================
+#         GUI Messages
+# ========================================
+gui:
+  close: "&cClose"
+  back: "&7« Back"
+  next: "&7Next »"
+  previous: "&7« Previous"
+  confirm: "&aConfirm"
+  cancel: "&cCancel"
+  locked: "&c&lLOCKED"
+  unlocked: "&a&lUNLOCKED"
+  equipped: "&e&lEQUIPPED"
+  not-equipped: "&7Not Equipped"
+  click-to-select: "&eClick to select!"
+  click-to-equip: "&eClick to equip!"
+  click-to-remove: "&cClick to remove!"
+  loading: "&7Loading..."
+
+# ========================================
+#         Time Format
+# ========================================
+time:
+  seconds: "%time%s"
+  minutes: "%time%m"
+  hours: "%time%h"
+  days: "%time%d"
+  weeks: "%time%w"
+  months: "%time%mo"
+  years: "%time%y"
+
+# ========================================
+#         Placeholder Messages
+# ========================================
+placeholders:
+  no-tag: ""
+  no-title: ""
+  no-color: "&f"
+  loading: "&7Loading..."
+  error: "&cError"
+  none: "&7None"

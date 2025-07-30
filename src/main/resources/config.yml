@@ -1,0 +1,62 @@
+# ZenUtils Configuration File
+# Author: MCHelpers
+# Version: 1.0.0
+
+# Module Configuration - Enable/Disable features
+modules:
+  chat: true
+  auto-announcements: true
+  chat-color: true
+  chat-item: true
+  tags: true
+  titles: true
+
+# Chat Module Configuration
+chat:
+  # Chat format with LuckPerms groups and PlaceholderAPI support
+  # %player_name% will be replaced with EssentialsX display name if available
+  # %zenutils_player_tag% will be replaced with the player's selected tag
+  # %zenutils_player_title% will be replaced with the player's selected title
+  format: "%luckperms_prefix%%zenutils_player_title%%zenutils_player_tag%%player_name%%luckperms_suffix%&7: %message%"
+  # Enable/disable chat formatting
+  enabled: true
+  # Enable/disable hover information when hovering over player names in chat
+  hover-info-enabled: true
+  # Enable/disable click-to-message functionality on player names
+  click-to-message-enabled: true
+
+# Chat Item Configuration
+chat-item:
+  # Enable/disable chat item features
+  enabled: true
+  # Item display format - supports hex colors (&#rrggbb format)
+  item-format: "&7[&#faff28%item_name%&7] &8(x%amount%)"
+  # Inventory display format
+  inventory-format: "&7[&bInventory&7]"
+  # Ender chest display format
+  enderchest-format: "&7[&5Ender Chest&7]"
+  # Keywords to trigger item display
+  keywords:
+    item: "[item]"
+    inventory: "[inv]"
+    enderchest: "[ender]"
+  # Cooldown between uses (in seconds)
+  cooldown: 5
+
+# Tags Module Configuration
+tags:
+  # Enable/disable tags features
+  enabled: true
+  # Default tag format when no tag is selected
+  default-format: ""
+  # Tag format in chat (how tags appear before player names)
+  format: "%tag% "
+
+# Titles Module Configuration
+titles:
+  # Enable/disable titles features
+  enabled: true
+  # Default title format when no title is selected
+  default-format: ""
+  # Title format in chat (how titles appear before player names)
+  format: "%title% "
