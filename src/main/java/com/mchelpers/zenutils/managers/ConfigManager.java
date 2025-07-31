@@ -335,4 +335,17 @@ public class ConfigManager {
             plugin.getLogger().severe("Could not save messages.yml: " + e.getMessage());
         }
     }
+
+    // Chat exclusion methods
+    public List<String> getIgnoredChatPrefixes() {
+        return config.getStringList("chat.ignored-chat-prefixes");
+    }
+
+    public boolean isGlobalChatOnly() {
+        return config.getBoolean("chat.global-chat-only", true);
+    }
+
+    public boolean isLPCCompatibilityEnabled() {
+        return config.getBoolean("chat.lpc-compatibility", true);
+    }
 }

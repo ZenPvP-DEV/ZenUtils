@@ -1,6 +1,7 @@
 package com.mchelpers.zenutils.managers;
 
 import com.mchelpers.zenutils.ZenUtils;
+import com.mchelpers.zenutils.Util;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -43,7 +44,7 @@ public class GUIManager {
         int size = configManager.getChatColorGUISize();
         boolean paginationEnabled = configManager.isChatColorPaginationEnabled();
         
-        String guiTitle = ChatColor.translateAlternateColorCodes('&', title);
+        String guiTitle = Util.color(title);
         if (paginationEnabled) {
             guiTitle += " (Page " + (page + 1) + ")";
         }
@@ -173,7 +174,7 @@ public class GUIManager {
         int size = tagManager.getTagsGUISize();
         boolean paginationEnabled = tagManager.isTagsPaginationEnabled();
         
-        String guiTitle = ChatColor.translateAlternateColorCodes('&', title);
+        String guiTitle = Util.color(title);
         if (paginationEnabled) {
             guiTitle += " (Page " + (page + 1) + ")";
         }
@@ -285,7 +286,7 @@ public class GUIManager {
         int size = titlesManager.getTitlesGUISize();
         boolean paginationEnabled = titlesManager.isTitlesPaginationEnabled();
         
-        String guiTitle = ChatColor.translateAlternateColorCodes('&', title);
+        String guiTitle = Util.color(title);
         if (paginationEnabled) {
             guiTitle += " (Page " + (page + 1) + ")";
         }
@@ -494,11 +495,11 @@ public class GUIManager {
         ItemMeta meta = item.getItemMeta();
         
         if (meta != null) {
-            meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
+            meta.setDisplayName(Util.color(name));
             
             List<String> formattedLore = new ArrayList<>();
             for (String line : lore) {
-                formattedLore.add(ChatColor.translateAlternateColorCodes('&', line));
+                formattedLore.add(Util.color(line));
             }
             meta.setLore(formattedLore);
             
@@ -573,7 +574,7 @@ public class GUIManager {
 
     private ItemStack createTagItem(String tagId, TagManager.TagInfo tagInfo, Player player, TagManager tagManager) {
         Material material = getMaterialFromString(tagInfo.getMaterial());
-        String name = ChatColor.translateAlternateColorCodes('&', tagInfo.getName());
+        String name = Util.color(tagInfo.getName());
         List<String> lore = new ArrayList<>();
         
         // Check if player has permission for this tag
@@ -582,13 +583,13 @@ public class GUIManager {
         if (hasPermission) {
             // Player has access - show normal lore
             for (String loreLine : tagInfo.getLore()) {
-                lore.add(ChatColor.translateAlternateColorCodes('&', loreLine));
+                lore.add(Util.color(loreLine));
             }
             
             String currentTag = tagManager.getPlayerTag(player);
             if (tagId.equals(currentTag)) {
                 lore.add("");
-                lore.add(ChatColor.translateAlternateColorCodes('&', "&a&l✓ Currently Selected"));
+                lore.add(Util.color("&a&l✓ Currently Selected"));
             }
         } else {
             // Player doesn't have access - use configurable locked lore
@@ -600,7 +601,7 @@ public class GUIManager {
 
     private ItemStack createTitleItem(String titleId, TitlesManager.TitleInfo titleInfo, Player player, TitlesManager titlesManager) {
         Material material = getMaterialFromString(titleInfo.getMaterial());
-        String name = ChatColor.translateAlternateColorCodes('&', titleInfo.getName());
+        String name = Util.color(titleInfo.getName());
         List<String> lore = new ArrayList<>();
         
         // Check if player has permission for this title
@@ -609,13 +610,13 @@ public class GUIManager {
         if (hasPermission) {
             // Player has access - show normal lore
             for (String loreLine : titleInfo.getLore()) {
-                lore.add(ChatColor.translateAlternateColorCodes('&', loreLine));
+                lore.add(Util.color(loreLine));
             }
             
             String currentTitle = titlesManager.getPlayerTitle(player);
             if (titleId.equals(currentTitle)) {
                 lore.add("");
-                lore.add(ChatColor.translateAlternateColorCodes('&', "&a&l✓ Currently Selected"));
+                lore.add(Util.color("&a&l✓ Currently Selected"));
             }
         } else {
             // Player doesn't have access - use configurable locked lore
@@ -627,7 +628,7 @@ public class GUIManager {
 
     private ItemStack createColorItem(String colorName, ChatColorManager.ColorInfo colorInfo, Player player, ChatColorManager chatColorManager) {
         Material material = getMaterialFromString(colorInfo.getMaterial());
-        String name = ChatColor.translateAlternateColorCodes('&', colorInfo.getName());
+        String name = Util.color(colorInfo.getName());
         List<String> lore = new ArrayList<>();
         
         // Check if player has permission for this color
@@ -636,26 +637,26 @@ public class GUIManager {
         if (hasPermission) {
             // Player has access - show normal lore
             for (String loreLine : colorInfo.getLore()) {
-                lore.add(ChatColor.translateAlternateColorCodes('&', loreLine));
+                lore.add(Util.color(loreLine));
             }
             
             String currentColor = chatColorManager.getPlayerColor(player);
             if (colorName.equals(currentColor)) {
                 lore.add("");
-                lore.add(ChatColor.translateAlternateColorCodes('&', "&a&l✓ Currently Selected"));
+                lore.add(Util.color("&a&l✓ Currently Selected"));
             }
         } else {
             // Player doesn't have access - show custom locked lore
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&c&l✗ LOCKED"));
+            lore.add(Util.color("&c&l✗ LOCKED"));
             lore.add("");
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7You don't have permission"));
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7to use this color!"));
+            lore.add(Util.color("&7You don't have permission"));
+            lore.add(Util.color("&7to use this color!"));
             lore.add("");
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7Required Permission:"));
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&f" + colorInfo.getPermission()));
+            lore.add(Util.color("&7Required Permission:"));
+            lore.add(Util.color("&f" + colorInfo.getPermission()));
             lore.add("");
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7Contact an administrator"));
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7to unlock this color."));
+            lore.add(Util.color("&7Contact an administrator"));
+            lore.add(Util.color("&7to unlock this color."));
         }
 
         return createMenuItem(material, name, lore);
@@ -684,20 +685,20 @@ public class GUIManager {
             String currentColor = chatColorManager.getPlayerColor(player);
             if (gradientName.equals(currentColor)) {
                 lore.add("");
-                lore.add(ChatColor.translateAlternateColorCodes('&', "&a&l✓ Currently Selected"));
+                lore.add(Util.color("&a&l✓ Currently Selected"));
             }
         } else {
             // Player doesn't have access - show custom locked lore
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&c&l✗ LOCKED"));
+            lore.add(Util.color("&c&l✗ LOCKED"));
             lore.add("");
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7You don't have permission"));
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7to use this gradient!"));
+            lore.add(Util.color("&7You don't have permission"));
+            lore.add(Util.color("&7to use this gradient!"));
             lore.add("");
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7Required Permission:"));
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&f" + gradientInfo.getPermission()));
+            lore.add(Util.color("&7Required Permission:"));
+            lore.add(Util.color("&f" + gradientInfo.getPermission()));
             lore.add("");
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7Contact an administrator"));
-            lore.add(ChatColor.translateAlternateColorCodes('&', "&7to unlock this gradient."));
+            lore.add(Util.color("&7Contact an administrator"));
+            lore.add(Util.color("&7to unlock this gradient."));
         }
 
         return createMenuItem(material, name, lore);

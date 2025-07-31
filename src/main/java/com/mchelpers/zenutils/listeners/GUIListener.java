@@ -1,6 +1,7 @@
 package com.mchelpers.zenutils.listeners;
 
 import com.mchelpers.zenutils.ZenUtils;
+import com.mchelpers.zenutils.Util;
 import com.mchelpers.zenutils.managers.ChatColorManager;
 import com.mchelpers.zenutils.managers.ConfigManager;
 import com.mchelpers.zenutils.managers.TagManager;
@@ -51,44 +52,47 @@ public class GUIListener implements Listener {
         Player player = (Player) event.getWhoClicked();
         String actualTitle = event.getView().getTitle();
 
-        // Check if it's one of our GUIs by checking if the title contains our GUI titles or pagination info
+        // Check if it's one of our GUIs by comparing with configured titles
         boolean isOurGUI = false;
         String guiType = null;
+        
+        // Remove pagination info from the title for comparison (e.g., " (Page 1)")
+        String cleanActualTitle = actualTitle.replaceAll("\\s*\\(Page \\d+\\)\\s*$", "").trim();
+        String strippedActualTitle = ChatColor.stripColor(cleanActualTitle);
 
-        if (actualTitle.contains("Chat Colors")) {
+        // Check against configured titles first (more reliable)
+        String chatColorTitle = configManager.getChatColorGUITitle();
+        String strippedChatColorTitle = ChatColor.stripColor(Util.color(chatColorTitle));
+        if (strippedActualTitle.equals(strippedChatColorTitle)) {
             isOurGUI = true;
             guiType = "chatcolor";
-        } else if (actualTitle.contains("Player Tags")) {
-            isOurGUI = true;
-            guiType = "tags";
-        } else if (actualTitle.contains("Player Titles")) {
-            isOurGUI = true;
-            guiType = "titles";
+        } else {
+            String tagsTitle = tagManager.getTagsGUITitle();
+            String strippedTagsTitle = ChatColor.stripColor(Util.color(tagsTitle));
+            if (strippedActualTitle.equals(strippedTagsTitle)) {
+                isOurGUI = true;
+                guiType = "tags";
+            } else {
+                String titlesTitle = titlesManager.getTitlesGUITitle();
+                String strippedTitlesTitle = ChatColor.stripColor(Util.color(titlesTitle));
+                if (strippedActualTitle.equals(strippedTitlesTitle)) {
+                    isOurGUI = true;
+                    guiType = "titles";
+                }
+            }
         }
 
+        // Fallback: check with hardcoded keywords (for backwards compatibility)
         if (!isOurGUI) {
-            // Also check legacy support for GUIs without pagination
-            String configTitle = configManager.getChatColorGUITitle();
-            String strippedConfigTitle = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', configTitle));
-            String strippedActualTitle = ChatColor.stripColor(actualTitle);
-
-            if (strippedActualTitle.equals(strippedConfigTitle)) {
+            if (actualTitle.contains("Chat Colors")) {
                 isOurGUI = true;
                 guiType = "chatcolor";
-            } else {
-                String tagsTitle = tagManager.getTagsGUITitle();
-                String strippedTagsTitle = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', tagsTitle));
-                if (strippedActualTitle.equals(strippedTagsTitle)) {
-                    isOurGUI = true;
-                    guiType = "tags";
-                } else {
-                    String titlesTitle = titlesManager.getTitlesGUITitle();
-                    String strippedTitlesTitle = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', titlesTitle));
-                    if (strippedActualTitle.equals(strippedTitlesTitle)) {
-                        isOurGUI = true;
-                        guiType = "titles";
-                    }
-                }
+            } else if (actualTitle.contains("Tags")) {
+                isOurGUI = true;
+                guiType = "tags";
+            } else if (actualTitle.contains("Titles")) {
+                isOurGUI = true;
+                guiType = "titles";
             }
         }
 
@@ -140,32 +144,37 @@ public class GUIListener implements Listener {
         Player player = (Player) event.getWhoClicked();
         String actualTitle = event.getView().getTitle();
 
-        // Check if it's one of our GUIs
-        boolean isOurGUI = actualTitle.contains("Chat Colors") || 
-                          actualTitle.contains("Player Tags") || 
-                          actualTitle.contains("Player Titles");
+        // Check if it's one of our GUIs using the same logic as InventoryClickEvent
+        boolean isOurGUI = false;
+        
+        // Remove pagination info from the title for comparison (e.g., " (Page 1)")
+        String cleanActualTitle = actualTitle.replaceAll("\\s*\\(Page \\d+\\)\\s*$", "").trim();
+        String strippedActualTitle = ChatColor.stripColor(cleanActualTitle);
 
-        if (!isOurGUI) {
-            // Also check legacy support
-            String configTitle = configManager.getChatColorGUITitle();
-            String strippedConfigTitle = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', configTitle));
-            String strippedActualTitle = ChatColor.stripColor(actualTitle);
-
-            if (strippedActualTitle.equals(strippedConfigTitle)) {
+        // Check against configured titles first (more reliable)
+        String chatColorTitle = configManager.getChatColorGUITitle();
+        String strippedChatColorTitle = ChatColor.stripColor(Util.color(chatColorTitle));
+        if (strippedActualTitle.equals(strippedChatColorTitle)) {
+            isOurGUI = true;
+        } else {
+            String tagsTitle = tagManager.getTagsGUITitle();
+            String strippedTagsTitle = ChatColor.stripColor(Util.color(tagsTitle));
+            if (strippedActualTitle.equals(strippedTagsTitle)) {
                 isOurGUI = true;
             } else {
-                String tagsTitle = tagManager.getTagsGUITitle();
-                String strippedTagsTitle = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', tagsTitle));
-                if (strippedActualTitle.equals(strippedTagsTitle)) {
+                String titlesTitle = titlesManager.getTitlesGUITitle();
+                String strippedTitlesTitle = ChatColor.stripColor(Util.color(titlesTitle));
+                if (strippedActualTitle.equals(strippedTitlesTitle)) {
                     isOurGUI = true;
-                } else {
-                    String titlesTitle = titlesManager.getTitlesGUITitle();
-                    String strippedTitlesTitle = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', titlesTitle));
-                    if (strippedActualTitle.equals(strippedTitlesTitle)) {
-                        isOurGUI = true;
-                    }
                 }
             }
+        }
+
+        // Fallback: check with hardcoded keywords (for backwards compatibility)
+        if (!isOurGUI) {
+            isOurGUI = actualTitle.contains("Chat Colors") || 
+                      actualTitle.contains("Tags") || 
+                      actualTitle.contains("Titles");
         }
 
         if (isOurGUI) {
@@ -196,7 +205,7 @@ public class GUIListener implements Listener {
         String normalizedResetName = normalizeText(resetName);
         if (strippedDisplayName.equals(normalizedResetName)) {
             chatColorManager.resetPlayerColor(player);
-            player.sendMessage(configManager.getPrefix() + configManager.getMessage("chat-color-reset"));
+            player.sendMessage(Util.color(configManager.getPrefix() + configManager.getMessage("chat-color-reset")));
             player.closeInventory();
             return;
         }
@@ -207,9 +216,9 @@ public class GUIListener implements Listener {
         if (strippedDisplayName.equals(normalizedHexName)) {
             awaitingHexInput.put(player.getUniqueId(), true);
             player.closeInventory();
-            player.sendMessage(configManager.getPrefix() + ChatColor.translateAlternateColorCodes('&', 
+            player.sendMessage(Util.color(configManager.getPrefix() + 
                 "&eType your HEX color in chat (format: #RRGGBB)"));
-            player.sendMessage(configManager.getPrefix() + ChatColor.translateAlternateColorCodes('&', 
+            player.sendMessage(Util.color(configManager.getPrefix() + 
                 "&7Example: &c#FF5555 &eor type &ccancel &eto cancel"));
             return;
         }
@@ -225,10 +234,10 @@ public class GUIListener implements Listener {
                 if (chatColorManager.hasColorPermission(player, colorName)) {
                     chatColorManager.setPlayerColor(player, colorName);
                     String message = configManager.getMessage("chat-color-set").replace("%color%", colorName);
-                    player.sendMessage(configManager.getPrefix() + message);
+                    player.sendMessage(Util.color(configManager.getPrefix() + message));
                     player.closeInventory();
                 } else {
-                    player.sendMessage(configManager.getPrefix() + configManager.getMessage("no-permission"));
+                    player.sendMessage(Util.color(configManager.getPrefix() + configManager.getMessage("no-permission")));
                 }
                 return;
             }
@@ -248,10 +257,10 @@ public class GUIListener implements Listener {
                 if (chatColorManager.hasColorPermission(player, gradientName)) {
                     chatColorManager.setPlayerColor(player, gradientName);
                     String message = configManager.getMessage("chat-color-set").replace("%color%", gradientName);
-                    player.sendMessage(configManager.getPrefix() + message);
+                    player.sendMessage(Util.color(configManager.getPrefix() + message));
                     player.closeInventory();
                 } else {
-                    player.sendMessage(configManager.getPrefix() + configManager.getMessage("no-permission"));
+                    player.sendMessage(Util.color(configManager.getPrefix() + configManager.getMessage("no-permission")));
                 }
                 return;
             }
@@ -272,7 +281,7 @@ public class GUIListener implements Listener {
         String normalizedResetName = normalizeText(resetName);
         if (strippedDisplayName.equals(normalizedResetName)) {
             tagManager.removePlayerTag(player);
-            player.sendMessage(configManager.getPrefix() + configManager.getMessage("tags.reset"));
+                            player.sendMessage(Util.color(configManager.getPrefix() + configManager.getMessage("tags.reset")));
             player.closeInventory();
             return;
         }
@@ -289,10 +298,10 @@ public class GUIListener implements Listener {
                     tagManager.setPlayerTag(player, tagId);
                     String tagDisplay = tagManager.getPlayerTagDisplay(player);
                     String message = configManager.getMessage("tags.set").replace("%tag%", tagDisplay);
-                    player.sendMessage(configManager.getPrefix() + message);
+                    player.sendMessage(Util.color(configManager.getPrefix() + message));
                     player.closeInventory();
                 } else {
-                    player.sendMessage(configManager.getPrefix() + configManager.getMessage("tags.no-permission-tag"));
+                    player.sendMessage(Util.color(configManager.getPrefix() + configManager.getMessage("tags.no-permission-tag")));
                 }
                 return;
             }
@@ -313,7 +322,7 @@ public class GUIListener implements Listener {
         String normalizedResetName = normalizeText(resetName);
         if (strippedDisplayName.equals(normalizedResetName)) {
             titlesManager.removePlayerTitle(player);
-            player.sendMessage(configManager.getPrefix() + configManager.getMessage("titles.reset"));
+                            player.sendMessage(Util.color(configManager.getPrefix() + configManager.getMessage("titles.reset")));
             player.closeInventory();
             return;
         }
@@ -330,10 +339,10 @@ public class GUIListener implements Listener {
                     titlesManager.setPlayerTitle(player, titleId);
                     String titleDisplay = titlesManager.getPlayerTitleDisplay(player);
                     String message = configManager.getMessage("titles.set").replace("%title%", titleDisplay);
-                    player.sendMessage(configManager.getPrefix() + message);
+                    player.sendMessage(Util.color(configManager.getPrefix() + message));
                     player.closeInventory();
                 } else {
-                    player.sendMessage(configManager.getPrefix() + configManager.getMessage("titles.no-permission-title"));
+                    player.sendMessage(Util.color(configManager.getPrefix() + configManager.getMessage("titles.no-permission-title")));
                 }
                 return;
             }
@@ -395,24 +404,24 @@ public class GUIListener implements Listener {
         String message = event.getMessage().trim();
 
         if (message.equalsIgnoreCase("cancel")) {
-            player.sendMessage(configManager.getPrefix() + ChatColor.translateAlternateColorCodes('&', 
+            player.sendMessage(Util.color(configManager.getPrefix() + 
                 "&7HEX color input cancelled."));
             return;
         }
 
         if (!hexPattern.matcher(message).matches()) {
-            player.sendMessage(configManager.getPrefix() + ChatColor.translateAlternateColorCodes('&', 
+            player.sendMessage(Util.color(configManager.getPrefix() + 
                 "&cInvalid HEX format! Please use #RRGGBB format (e.g., #FF5555)"));
             return;
         }
 
         if (!player.hasPermission("zenutils.chatcolor.hex")) {
-            player.sendMessage(configManager.getPrefix() + configManager.getMessage("no-permission"));
+            player.sendMessage(Util.color(configManager.getPrefix() + configManager.getMessage("no-permission")));
             return;
         }
 
         chatColorManager.setPlayerHexColor(player, message);
-        player.sendMessage(configManager.getPrefix() + ChatColor.translateAlternateColorCodes('&', 
+        player.sendMessage(Util.color(configManager.getPrefix() + 
             "&aHEX color set to: " + message));
     }
 }

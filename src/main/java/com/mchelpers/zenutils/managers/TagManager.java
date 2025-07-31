@@ -18,6 +18,8 @@ public class TagManager {
     private final ZenUtils plugin;
     private final ConfigManager configManager;
     private FileConfiguration tagsConfig;
+    private FileConfiguration dataConfig;
+    private File dataFile;
     private final Map<UUID, String> playerTags;
     private final Map<String, TagInfo> availableTags;
 
@@ -28,6 +30,8 @@ public class TagManager {
         this.availableTags = new HashMap<>();
         loadTagsConfig();
         loadTags();
+        loadDataConfig();
+        loadPlayerData();
     }
 
     private void loadTagsConfig() {
@@ -47,17 +51,78 @@ public class TagManager {
         }
     }
 
+    private void loadDataConfig() {
+        dataFile = new File(plugin.getDataFolder(), "data.yml");
+        
+        if (!dataFile.exists()) {
+            plugin.saveResource("data.yml", false);
+        }
+        
+        this.dataConfig = YamlConfiguration.loadConfiguration(dataFile);
+        
+        // Load defaults if needed
+        InputStream defaultStream = plugin.getResource("data.yml");
+        if (defaultStream != null) {
+            YamlConfiguration defaultConfig = YamlConfiguration.loadConfiguration(new InputStreamReader(defaultStream));
+            dataConfig.setDefaults(defaultConfig);
+        }
+    }
+
+    private void loadPlayerData() {
+        if (dataConfig.contains("players")) {
+            for (String uuidString : dataConfig.getConfigurationSection("players").getKeys(false)) {
+                try {
+                    UUID playerUUID = UUID.fromString(uuidString);
+                    String tagId = dataConfig.getString("players." + uuidString + ".tag");
+                    
+                    if (tagId != null && availableTags.containsKey(tagId)) {
+                        playerTags.put(playerUUID, tagId);
+                    }
+                } catch (IllegalArgumentException e) {
+                    plugin.getLogger().warning("Invalid UUID in data.yml: " + uuidString);
+                }
+            }
+        }
+        
+        plugin.getLogger().info("Loaded tag data for " + playerTags.size() + " players");
+    }
+
+    private void savePlayerData() {
+        try {
+            // Update metadata
+            dataConfig.set("metadata.last-save", System.currentTimeMillis());
+            
+            // We need to preserve existing title data, so we only update tag data
+            for (Map.Entry<UUID, String> entry : playerTags.entrySet()) {
+                String uuidString = entry.getKey().toString();
+                dataConfig.set("players." + uuidString + ".tag", entry.getValue());
+                dataConfig.set("players." + uuidString + ".last-updated", System.currentTimeMillis());
+            }
+            
+            dataConfig.save(dataFile);
+        } catch (IOException e) {
+            plugin.getLogger().severe("Could not save player data: " + e.getMessage());
+        }
+    }
+
     public void reloadTags() {
+        // Save current data before reloading
+        savePlayerData();
+        
         // Clear existing data
         availableTags.clear();
+        playerTags.clear();
+        
+        // Reload configuration files
+        loadTagsConfig();
+        loadTags();
+        loadDataConfig();
+        loadPlayerData();
         
         // Remove invalid player tags (tags that no longer exist or are disabled)
         Set<UUID> playersToRemove = new HashSet<>();
         for (Map.Entry<UUID, String> entry : playerTags.entrySet()) {
             String tagId = entry.getValue();
-            // Check if this tag still exists and is enabled after reload
-            loadTagsConfig();
-            loadTags();
             if (!availableTags.containsKey(tagId)) {
                 playersToRemove.add(entry.getKey());
             }
@@ -68,10 +133,11 @@ public class TagManager {
             playerTags.remove(playerId);
         }
         
-        // Reload tags again to ensure clean state
-        availableTags.clear();
-        loadTagsConfig();
-        loadTags();
+        // Save cleaned data
+        if (!playersToRemove.isEmpty()) {
+            savePlayerData();
+            plugin.getLogger().info("Removed " + playersToRemove.size() + " invalid tag assignments");
+        }
     }
 
     private void loadTags() {
@@ -103,11 +169,13 @@ public class TagManager {
     public void setPlayerTag(Player player, String tagId) {
         if (availableTags.containsKey(tagId)) {
             playerTags.put(player.getUniqueId(), tagId);
+            savePlayerData();
         }
     }
 
     public void removePlayerTag(Player player) {
         playerTags.remove(player.getUniqueId());
+        savePlayerData();
     }
 
     public String getPlayerTag(Player player) {
@@ -157,6 +225,10 @@ public class TagManager {
 
     public boolean isValidTag(String tagId) {
         return availableTags.containsKey(tagId);
+    }
+
+    public void saveData() {
+        savePlayerData();
     }
 
     public String getTagsGUITitle() {

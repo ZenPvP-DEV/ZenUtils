@@ -2,6 +2,9 @@
 # Author: MCHelpers
 # Version: 1.0.0
 
+# Debug mode - enables detailed logging for troubleshooting
+debug: false
+
 # Module Configuration - Enable/Disable features
 modules:
   chat: true
@@ -24,6 +27,28 @@ chat:
   hover-info-enabled: true
   # Enable/disable click-to-message functionality on player names
   click-to-message-enabled: true
+  # Ignore specific chat channels - ZenUtils won't apply colors/formatting to these chats
+  # These prefixes work with LPC (LuckPerms Chat) and other chat formatting plugins
+  ignored-chat-prefixes:
+    - "[Island]"
+    - "[Gang]"
+    - "[Guild]"
+    - "[Party]"
+    - "[Local]"
+    - "[Global]"
+    - "[Staff]"
+    - "[Admin]"
+    - "[G]"      # Common short form for Gang
+    - "[I]"      # Common short form for Island
+  # Only apply colors/formatting to global chat (disable for all special chats)
+  # Recommended: true when using LPC or other chat formatting plugins
+  global-chat-only: true
+  # LPC compatibility mode - enables enhanced detection for LuckPerms Chat plugin
+  lpc-compatibility: true
+  # Event priority mode - controls when ZenUtils processes chat events
+  # Options: "early" (LOWEST), "normal" (HIGH), "late" (HIGHEST)
+  # For LPC compatibility, use "normal" or "late"
+  event-priority: "normal"
 
 # Chat Item Configuration
 chat-item:

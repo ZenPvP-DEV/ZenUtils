@@ -1,6 +1,7 @@
 package com.mchelpers.zenutils.managers;
 
 import com.mchelpers.zenutils.ZenUtils;
+import com.mchelpers.zenutils.utils.MiniMessageHandler;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -18,6 +19,7 @@ public class ChatColorManager {
     private final Map<String, GradientInfo> availableGradients;
     private final Pattern hexPattern = Pattern.compile("#[0-9A-Fa-f]{6}");
     private final Pattern hexPatternInText = Pattern.compile("&#[0-9A-Fa-f]{6}");
+    private final MiniMessageHandler miniMessageHandler;
 
     public ChatColorManager(ZenUtils plugin) {
         this.plugin = plugin;
@@ -25,6 +27,7 @@ public class ChatColorManager {
         this.playerHexColors = new HashMap<>();
         this.availableColors = new HashMap<>();
         this.availableGradients = new HashMap<>();
+        this.miniMessageHandler = new MiniMessageHandler(plugin);
         loadColors();
     }
 
@@ -79,13 +82,17 @@ public class ChatColorManager {
             for (String key : gradientsSection.getKeys(false)) {
                 ConfigurationSection gradientSection = gradientsSection.getConfigurationSection(key);
                 if (gradientSection != null) {
+                    // Check for MiniMessage syntax
+                    String miniMessageSyntax = gradientSection.getString("minimessage");
+                    
                     GradientInfo gradientInfo = new GradientInfo(
                         gradientSection.getStringList("colors"),
                         gradientSection.getString("material", "PRISMARINE_CRYSTALS"),
                         gradientSection.getString("name", key.toUpperCase()),
                         gradientSection.getStringList("lore"),
                         gradientSection.getString("permission", "zenutils.chatcolor.gradient"),
-                        gradientSection.getInt("slot", -1) // Get specific slot for this gradient
+                        gradientSection.getInt("slot", -1), // Get specific slot for this gradient
+                        miniMessageSyntax // Include MiniMessage syntax
                     );
                     availableGradients.put(key, gradientInfo);
                 }
@@ -157,8 +164,8 @@ public class ChatColorManager {
             String colorCode = availableColors.get(colorName).getCode();
             return org.bukkit.ChatColor.translateAlternateColorCodes('&', colorCode + text);
         } else if (availableGradients.containsKey(colorName)) {
-            List<String> gradient = availableGradients.get(colorName).getColors();
-            return applyGradient(text, gradient);
+            GradientInfo gradientInfo = availableGradients.get(colorName);
+            return applyMiniMessageGradient(text, gradientInfo);
         }
         return text;
     }
@@ -189,9 +196,9 @@ public class ChatColorManager {
             String colorCode = availableColors.get(playerColor).getCode();
             return translateHexColorCodes(org.bukkit.ChatColor.translateAlternateColorCodes('&', colorCode + message));
         } else if (availableGradients.containsKey(playerColor)) {
-            // Gradient color
-            List<String> gradient = availableGradients.get(playerColor).getColors();
-            return applyGradient(message, gradient);
+            // All gradients now use MiniMessage
+            GradientInfo gradientInfo = availableGradients.get(playerColor);
+            return applyMiniMessageGradient(message, gradientInfo);
         }
 
         return message;
@@ -199,30 +206,75 @@ public class ChatColorManager {
 
     // Method for translating colors in formats without applying player colors
     public String translateColors(String message) {
+        // First check if it's MiniMessage format
+        if (miniMessageHandler.isMiniMessageFormat(message)) {
+            return miniMessageHandler.parseMiniMessage(message);
+        }
         return translateHexColorCodes(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
     }
+    
+    /**
+     * Process text that supports both MiniMessage and legacy formats
+     */
+    public String processText(String text) {
+        return miniMessageHandler.processText(text);
+    }
+    
+    /**
+     * Get MiniMessage handler instance
+     */
+    public MiniMessageHandler getMiniMessageHandler() {
+        return miniMessageHandler;
+    }
 
-    private String applyGradient(String message, List<String> gradient) {
-        if (gradient.isEmpty() || message.isEmpty()) {
-            return translateHexColorCodes(message);
+    /**
+     * Apply gradient using MiniMessage (handles both new and legacy formats)
+     */
+    private String applyMiniMessageGradient(String message, GradientInfo gradientInfo) {
+        if (message.isEmpty()) {
+            return message;
         }
-
-        StringBuilder result = new StringBuilder();
-        int length = message.length();
         
-        for (int i = 0; i < length; i++) {
-            char c = message.charAt(i);
-            if (c == ' ') {
-                result.append(c);
-                continue;
+        // Priority 1: Use MiniMessage syntax if available
+        if (gradientInfo.hasMiniMessage()) {
+            String miniMessageTemplate = gradientInfo.getMiniMessage();
+            
+            // Replace common placeholders in the template with the actual message
+            String processedTemplate = miniMessageTemplate.replace("FIRE", message)
+                                                         .replace("OCEAN", message)
+                                                         .replace("FOREST", message)
+                                                         .replace("SUNSET", message)
+                                                         .replace("RAINBOW", message)
+                                                         .replace("CYBERPUNK", message)
+                                                         .replace("CHRISTMAS", message);
+            
+            // If no placeholder found, extract gradient syntax and apply to message
+            if (processedTemplate.equals(miniMessageTemplate)) {
+                // Extract gradient/rainbow syntax and apply to the message
+                if (miniMessageTemplate.contains("<rainbow>")) {
+                    return miniMessageHandler.applyRainbow(message);
+                } else if (miniMessageTemplate.contains("<gradient:")) {
+                    // Extract colors from the template
+                    String gradientPart = miniMessageTemplate.substring(
+                        miniMessageTemplate.indexOf("<gradient:") + 10,
+                        miniMessageTemplate.indexOf(">")
+                    );
+                    String[] colors = gradientPart.split(":");
+                    return miniMessageHandler.applyMultiGradient(message, colors);
+                }
             }
             
-            int colorIndex = (int) ((double) i / length * (gradient.size() - 1));
-            String color = gradient.get(Math.min(colorIndex, gradient.size() - 1));
-            result.append(org.bukkit.ChatColor.translateAlternateColorCodes('&', color)).append(c);
+            return miniMessageHandler.parseMiniMessage(processedTemplate);
         }
-
-        return translateHexColorCodes(result.toString());
+        
+        // Priority 2: Convert legacy color list to MiniMessage gradient
+        List<String> colors = gradientInfo.getColors();
+        if (!colors.isEmpty()) {
+            return miniMessageHandler.applyMultiGradient(message, colors.toArray(new String[0]));
+        }
+        
+        // Fallback: return message as-is
+        return message;
     }
 
     private String translateHexColorCodes(String message) {
@@ -319,6 +371,7 @@ public class ChatColorManager {
         private final List<String> lore;
         private final String permission;
         private final int slot;
+        private final String miniMessage; // New field for MiniMessage syntax
 
         public GradientInfo(List<String> colors, String material, String name, List<String> lore, String permission, int slot) {
             this.colors = colors != null ? colors : new ArrayList<>();
@@ -327,11 +380,24 @@ public class ChatColorManager {
             this.lore = lore != null ? lore : new ArrayList<>();
             this.permission = permission;
             this.slot = slot;
+            this.miniMessage = null; // Default constructor doesn't set MiniMessage
+        }
+        
+        public GradientInfo(List<String> colors, String material, String name, List<String> lore, String permission, int slot, String miniMessage) {
+            this.colors = colors != null ? colors : new ArrayList<>();
+            this.material = material;
+            this.name = name;
+            this.lore = lore != null ? lore : new ArrayList<>();
+            this.permission = permission;
+            this.slot = slot;
+            this.miniMessage = miniMessage;
         }
 
         public List<String> getColors() { return colors; }
         public String getMaterial() { return material; }
         public String getName() { return name; }
+        public String getMiniMessage() { return miniMessage; }
+        public boolean hasMiniMessage() { return miniMessage != null && !miniMessage.isEmpty(); }
         public List<String> getLore() { return lore; }
         public String getPermission() { return permission; }
         public int getSlot() { return slot; }

@@ -7,6 +7,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,6 +45,12 @@ public class ZenUtilsCommand implements CommandExecutor, TabCompleter {
             case "modules":
                 sendModulesInfo(sender);
                 break;
+            case "debug-chat":
+                debugChatInfo(sender);
+                break;
+            case "gradients":
+                showGradientExamples(sender);
+                break;
             default:
                 sendHelpMessage(sender);
                 break;
@@ -72,6 +79,8 @@ public class ZenUtilsCommand implements CommandExecutor, TabCompleter {
             "&8&m────────────────────────────────────────\n" +
             "&e/zenutils reload &7- Reload the configuration\n" +
             "&e/zenutils modules &7- Show detailed module status\n" +
+            "&e/zenutils debug-chat &7- Debug chat format issues (LPC compatibility)\n" +
+            "&e/zenutils gradients &7- Show MiniMessage gradient examples\n" +
             "&e/zenutils help &7- Show this help message\n" +
             "&e/chatcolor &7- Manage your chat colors\n" +
             "&e/tags &7- Manage your player tags\n" +
@@ -124,6 +133,54 @@ public class ZenUtilsCommand implements CommandExecutor, TabCompleter {
         return plugin.getModuleManager().isModuleEnabled(module) ? "&a&lENABLED" : "&c&lDISABLED";
     }
 
+    private void debugChatInfo(CommandSender sender) {
+        if (!(sender instanceof Player)) {
+            sender.sendMessage(configManager.getPrefix() + "&cThis command can only be used by players!");
+            return;
+        }
+        
+        Player player = (Player) sender;
+        plugin.getChatListener().debugChatInfo(player);
+    }
+
+    private void showGradientExamples(CommandSender sender) {
+        if (!(sender instanceof Player)) {
+            sender.sendMessage("This command can only be used by players.");
+            return;
+        }
+        
+        Player player = (Player) sender;
+        
+        // Import the MiniMessageHandler utility
+        String[] examples = com.mchelpers.zenutils.utils.MiniMessageHandler.getGradientExamples();
+        
+        player.sendMessage(ChatColor.translateAlternateColorCodes('&', 
+            "&8&m────────────────────────────────────────\n" +
+            "&6&lMiniMessage Gradient Examples\n" +
+            "&8&m────────────────────────────────────────\n" +
+            "&7Use these syntaxes in your chatcolor.yml:\n"
+        ));
+        
+        // Show each example with both the syntax and the result
+        for (int i = 0; i < examples.length; i++) {
+            String example = examples[i];
+            String processed = plugin.getChatColorManager().getMiniMessageHandler().parseMiniMessage(example);
+            
+            player.sendMessage(ChatColor.GRAY + "" + (i + 1) + ". " + ChatColor.YELLOW + "Syntax:");
+            player.sendMessage(ChatColor.WHITE + "   " + example);
+            player.sendMessage(ChatColor.GRAY + "   Result: " + processed);
+            player.sendMessage("");
+        }
+        
+        player.sendMessage(ChatColor.translateAlternateColorCodes('&', 
+            "&7To use these in your config:\n" +
+            "&e1. &7Edit chatcolor.yml\n" +
+            "&e2. &7Add 'minimessage: \"<gradient:...>\"' to any gradient\n" +
+            "&e3. &7Use /zenutils reload\n" +
+            "&8&m────────────────────────────────────────"
+        ));
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!sender.hasPermission("zenutils.admin")) {
@@ -131,7 +188,7 @@ public class ZenUtilsCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 1) {
-            return Arrays.asList("reload", "help", "modules");
+            return Arrays.asList("reload", "help", "modules", "debug-chat", "gradients");
         }
 
         return new ArrayList<>();

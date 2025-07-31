@@ -192,55 +192,136 @@ colors:
       - "&7chat color."
     permission: "zenutils.chatcolor.black"
 
-# Gradient colors (permission: zenutils.chatcolor.gradient)
+# ===========================================
+# GRADIENT COLORS CONFIGURATION
+# ===========================================
+# Now supports both legacy and MiniMessage formats!
+# 
+# MiniMessage syntax examples:
+# - <gradient:red:blue>text</gradient>
+# - <gradient:#ff0000:#00ff00>text</gradient>
+# - <rainbow>text</rainbow>
+# - <gradient:gold:yellow:orange>text</gradient>
+#
+# You can use either:
+# 1. Legacy "colors" list (for backward compatibility)
+# 2. MiniMessage "minimessage" syntax (recommended for better gradients)
+
 gradients:
   fire:
-    colors: ["#FF0000", "#FF6600", "#FFFF00"]  # Red to Orange to Yellow using hex codes
+    # Option 1: Legacy format (still works)
+    colors: ["#FF0000", "#FF6600", "#FFFF00"]
+    # Option 2: MiniMessage format (better quality, recommended)
+    minimessage: "<gradient:red:orange:yellow><bold>FIRE</bold></gradient>"
     material: BLAZE_POWDER
-    name: "&#FF0000&l&nF&#FF3300I&#FF6600R&#FF9900E"
-    slot: 20  # Specific slot for this gradient
+    name: "<gradient:red:orange:yellow><bold>FIRE</bold></gradient>"
+    slot: 20
     lore:
-      - "&7A fiery gradient from red to yellow"
-      - "&7Click to set this as your"
-      - "&7chat color."
+      - "&7Beautiful fire gradient using MiniMessage"
+      - "&7Much smoother than legacy gradients!"
+      - "&7Syntax: <gradient:red:orange:yellow>text</gradient>"
+      - ""
+      - "&7Click to set this as your chat color."
     permission: "zenutils.chatcolor.gradient"
+    
   ocean:
-    colors: ["#000080", "#0066CC", "#00CCFF"]  # Dark Blue to Blue to Light Blue using hex codes
+    colors: ["#000080", "#0066CC", "#00CCFF"]
+    minimessage: "<gradient:#000080:#0066CC:#00CCFF><bold>OCEAN</bold></gradient>"
     material: PRISMARINE_SHARD
-    name: "&#000080&l&nO&#003399C&#0066CCE&#0099FFA&#00CCFFn"
-    slot: 21  # Specific slot for this gradient
+    name: "<gradient:#000080:#0066CC:#00CCFF><bold>OCEAN</bold></gradient>"
+    slot: 21
     lore:
-      - "&7An oceanic gradient from dark blue to aqua"
-      - "&7Click to set this as your"
-      - "&7chat color."
+      - "&7Deep ocean gradient with hex colors"
+      - "&7Syntax: <gradient:#000080:#0066CC:#00CCFF>text</gradient>"
+      - ""
+      - "&7Click to set this as your chat color."
     permission: "zenutils.chatcolor.gradient"
+    
   forest:
-    colors: ["#006600", "#00CC00", "#CCFF00"]  # Dark Green to Green to Light Green using hex codes
+    colors: ["#006600", "#00CC00", "#CCFF00"]
+    minimessage: "<gradient:dark_green:green:yellow><bold>FOREST</bold></gradient>"
     material: OAK_LEAVES
-    name: "&#006600&l&nF&#009900O&#00CC00R&#66FF00E&#CCFF00S&#CCFF00T"
-    slot: 22  # Specific slot for this gradient
+    name: "<gradient:dark_green:green:yellow><bold>FOREST</bold></gradient>"
+    slot: 22
     lore:
-      - "&7A forest gradient from dark green to yellow"
-      - "&7Click to set this as your"
-      - "&7chat color."
+      - "&7Natural forest gradient"
+      - "&7Syntax: <gradient:dark_green:green:yellow>text</gradient>"
+      - ""
+      - "&7Click to set this as your chat color."
     permission: "zenutils.chatcolor.gradient"
+    
   sunset:
-    colors: ["#800080", "#FF00FF", "#FF6600"]  # Purple to Magenta to Orange using hex codes
+    colors: ["#800080", "#FF00FF", "#FF6600"]
+    minimessage: "<gradient:purple:magenta:gold><bold>SUNSET</bold></gradient>"
     material: MAGMA_CREAM
-    name: "&#800080&l&nS&#AA00AAU&#FF00FFN&#FF3333S&#FF6600E&#FF9900T"
-    slot: 23  # Specific slot for this gradient
+    name: "<gradient:purple:magenta:gold><bold>SUNSET</bold></gradient>"
+    slot: 23
     lore:
-      - "&7A sunset gradient from purple to gold"
-      - "&7Click to set this as your"
-      - "&7chat color."
+      - "&7Beautiful sunset gradient"
+      - "&7Syntax: <gradient:purple:magenta:gold>text</gradient>"
+      - ""
+      - "&7Click to set this as your chat color."
     permission: "zenutils.chatcolor.gradient"
+    
   rainbow:
-    colors: ["#FF0000", "#FF6600", "#FFFF00", "#00FF00", "#00FFFF", "#0066FF", "#8000FF"]  # Full rainbow using hex codes
+    colors: ["#FF0000", "#FF6600", "#FFFF00", "#00FF00", "#00FFFF", "#0066FF", "#8000FF"]
+    # Special MiniMessage rainbow effect!
+    minimessage: "<rainbow><bold>RAINBOW</bold></rainbow>"
     material: PRISMARINE_CRYSTALS
-    name: "&#FF0000&l&nR&#FF6600A&#FFFF00I&#00FF00N&#00FFFFB&#0066FFO&#8000FFW"
-    slot: 24  # Specific slot for this gradient
+    name: "<rainbow><bold>RAINBOW</bold></rainbow>"
+    slot: 24
     lore:
-      - "&7A beautiful rainbow gradient"
-      - "&7Click to set this as your"
-      - "&7chat color."
+      - "&7Amazing rainbow effect!"
+      - "&7Uses MiniMessage's built-in rainbow"
+      - "&7Syntax: <rainbow>text</rainbow>"
+      - ""
+      - "&7Click to set this as your chat color."
     permission: "zenutils.chatcolor.gradient"
+    
+  cyberpunk:
+    # Pure MiniMessage gradient (no legacy colors needed)
+    minimessage: "<gradient:#ff00ff:#00ffff:#ff0080><bold>CYBERPUNK</bold></gradient>"
+    material: END_CRYSTAL
+    name: "<gradient:#ff00ff:#00ffff:#ff0080><bold>CYBERPUNK</bold></gradient>"
+    slot: 25
+    lore:
+      - "&7Futuristic cyberpunk colors"
+      - "&7Pure MiniMessage gradient"
+      - "&7Syntax: <gradient:#ff00ff:#00ffff:#ff0080>text</gradient>"
+      - ""
+      - "&7Click to set this as your chat color."
+    permission: "zenutils.chatcolor.gradient"
+    
+  christmas:
+    minimessage: "<gradient:red:green:gold><bold>CHRISTMAS</bold></gradient>"
+    material: EMERALD
+    name: "<gradient:red:green:gold><bold>CHRISTMAS</bold></gradient>"
+    slot: 26
+    lore:
+      - "&7Festive Christmas colors"
+      - "&7Syntax: <gradient:red:green:gold>text</gradient>"
+      - ""
+      - "&7Click to set this as your chat color."
+    permission: "zenutils.chatcolor.gradient"
+
+# ===========================================
+# MINIMESSAGE SYNTAX REFERENCE
+# ===========================================
+# Basic colors:
+# <red>, <blue>, <green>, <yellow>, <purple>, etc.
+# <#ff0000> (hex colors)
+#
+# Gradients:
+# <gradient:color1:color2>text</gradient>
+# <gradient:#ff0000:#00ff00>text</gradient>
+#
+# Special effects:
+# <rainbow>text</rainbow>
+# <bold>text</bold>
+# <italic>text</italic>
+# <underlined>text</underlined>
+# <strikethrough>text</strikethrough>
+# <obfuscated>text</obfuscated>
+#
+# Combined effects:
+# <gradient:red:blue><bold><italic>text</italic></bold></gradient>

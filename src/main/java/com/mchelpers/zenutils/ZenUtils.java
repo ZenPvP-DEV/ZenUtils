@@ -22,6 +22,7 @@ public final class ZenUtils extends JavaPlugin {
     private TagManager tagManager;
     private TitlesManager titlesManager;
     private GUIManager guiManager;
+    private ChatListener chatListener;
     private ZenUtilsExpansion placeholderExpansion;
 
     @Override
@@ -69,11 +70,17 @@ public final class ZenUtils extends JavaPlugin {
             placeholderExpansion.unregister();
         }
         
+        // Clean up MiniMessage handler
+        if (chatColorManager != null) {
+            chatColorManager.getMiniMessageHandler().close();
+        }
+        
         getLogger().info("ZenUtils has been disabled!");
     }
 
     private void registerListeners() {
-        getServer().getPluginManager().registerEvents(new ChatListener(this), this);
+        this.chatListener = new ChatListener(this);
+        getServer().getPluginManager().registerEvents(chatListener, this);
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
     }
 
@@ -174,5 +181,9 @@ public final class ZenUtils extends JavaPlugin {
 
     public TitlesManager getTitlesManager() {
         return titlesManager;
+    }
+
+    public ChatListener getChatListener() {
+        return chatListener;
     }
 }

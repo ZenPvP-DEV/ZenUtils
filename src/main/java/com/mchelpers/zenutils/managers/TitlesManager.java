@@ -18,6 +18,8 @@ public class TitlesManager {
     private final ZenUtils plugin;
     private final ConfigManager configManager;
     private FileConfiguration titlesConfig;
+    private FileConfiguration dataConfig;
+    private File dataFile;
     private final Map<UUID, String> playerTitles;
     private final Map<String, TitleInfo> availableTitles;
 
@@ -28,6 +30,8 @@ public class TitlesManager {
         this.availableTitles = new HashMap<>();
         loadTitlesConfig();
         loadTitles();
+        loadDataConfig();
+        loadPlayerData();
     }
 
     private void loadTitlesConfig() {
@@ -47,17 +51,78 @@ public class TitlesManager {
         }
     }
 
+    private void loadDataConfig() {
+        dataFile = new File(plugin.getDataFolder(), "data.yml");
+        
+        if (!dataFile.exists()) {
+            plugin.saveResource("data.yml", false);
+        }
+        
+        this.dataConfig = YamlConfiguration.loadConfiguration(dataFile);
+        
+        // Load defaults if needed
+        InputStream defaultStream = plugin.getResource("data.yml");
+        if (defaultStream != null) {
+            YamlConfiguration defaultConfig = YamlConfiguration.loadConfiguration(new InputStreamReader(defaultStream));
+            dataConfig.setDefaults(defaultConfig);
+        }
+    }
+
+    private void loadPlayerData() {
+        if (dataConfig.contains("players")) {
+            for (String uuidString : dataConfig.getConfigurationSection("players").getKeys(false)) {
+                try {
+                    UUID playerUUID = UUID.fromString(uuidString);
+                    String titleId = dataConfig.getString("players." + uuidString + ".title");
+                    
+                    if (titleId != null && availableTitles.containsKey(titleId)) {
+                        playerTitles.put(playerUUID, titleId);
+                    }
+                } catch (IllegalArgumentException e) {
+                    plugin.getLogger().warning("Invalid UUID in data.yml: " + uuidString);
+                }
+            }
+        }
+        
+        plugin.getLogger().info("Loaded title data for " + playerTitles.size() + " players");
+    }
+
+    private void savePlayerData() {
+        try {
+            // Update metadata
+            dataConfig.set("metadata.last-save", System.currentTimeMillis());
+            
+            // We need to preserve existing tag data, so we only update title data
+            for (Map.Entry<UUID, String> entry : playerTitles.entrySet()) {
+                String uuidString = entry.getKey().toString();
+                dataConfig.set("players." + uuidString + ".title", entry.getValue());
+                dataConfig.set("players." + uuidString + ".last-updated", System.currentTimeMillis());
+            }
+            
+            dataConfig.save(dataFile);
+        } catch (IOException e) {
+            plugin.getLogger().severe("Could not save player data: " + e.getMessage());
+        }
+    }
+
     public void reloadTitles() {
+        // Save current data before reloading
+        savePlayerData();
+        
         // Clear existing data
         availableTitles.clear();
+        playerTitles.clear();
+        
+        // Reload configuration files
+        loadTitlesConfig();
+        loadTitles();
+        loadDataConfig();
+        loadPlayerData();
         
         // Remove invalid player titles (titles that no longer exist or are disabled)
         Set<UUID> playersToRemove = new HashSet<>();
         for (Map.Entry<UUID, String> entry : playerTitles.entrySet()) {
             String titleId = entry.getValue();
-            // Check if this title still exists and is enabled after reload
-            loadTitlesConfig();
-            loadTitles();
             if (!availableTitles.containsKey(titleId)) {
                 playersToRemove.add(entry.getKey());
             }
@@ -68,10 +133,11 @@ public class TitlesManager {
             playerTitles.remove(playerId);
         }
         
-        // Reload titles again to ensure clean state
-        availableTitles.clear();
-        loadTitlesConfig();
-        loadTitles();
+        // Save cleaned data
+        if (!playersToRemove.isEmpty()) {
+            savePlayerData();
+            plugin.getLogger().info("Removed " + playersToRemove.size() + " invalid title assignments");
+        }
     }
 
     private void loadTitles() {
@@ -103,11 +169,13 @@ public class TitlesManager {
     public void setPlayerTitle(Player player, String titleId) {
         if (availableTitles.containsKey(titleId)) {
             playerTitles.put(player.getUniqueId(), titleId);
+            savePlayerData();
         }
     }
 
     public void removePlayerTitle(Player player) {
         playerTitles.remove(player.getUniqueId());
+        savePlayerData();
     }
 
     public String getPlayerTitle(Player player) {
@@ -157,6 +225,10 @@ public class TitlesManager {
 
     public boolean isValidTitle(String titleId) {
         return availableTitles.containsKey(titleId);
+    }
+
+    public void saveData() {
+        savePlayerData();
     }
 
     public String getTitlesGUITitle() {

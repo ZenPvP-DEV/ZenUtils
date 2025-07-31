@@ -1,6 +1,7 @@
 package com.mchelpers.zenutils.listeners;
 
 import com.mchelpers.zenutils.ZenUtils;
+import com.mchelpers.zenutils.Util;
 import com.mchelpers.zenutils.managers.ChatColorManager;
 import com.mchelpers.zenutils.managers.ConfigManager;
 import com.mchelpers.zenutils.managers.ModuleManager;
@@ -47,10 +48,20 @@ public class ChatListener implements Listener {
         this.cooldowns = new HashMap<>();
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    /**
+     * Primary chat handler - processes chat formatting and items
+     * Priority: HIGH - runs AFTER LPC has processed the chat format
+     */
+    @EventHandler(priority = EventPriority.HIGH)
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
         String message = event.getMessage();
+        String format = event.getFormat();
+
+        // Check if this is a special chat that should be ignored
+        if (isSpecialChat(event, player, message, format)) {
+            return; // Ignore this chat event - it's from a special chat like island, gang, etc.
+        }
 
         // Handle chat items first
         if (moduleManager.isModuleEnabled("chat-item")) {
@@ -62,11 +73,37 @@ public class ChatListener implements Listener {
         // Handle chat formatting with player name interactions
         if (moduleManager.isModuleEnabled("chat")) {
             handleChatFormatting(player, message, event);
-        } else {
-            // Handle chat colors even if chat formatting is disabled
-            if (moduleManager.isModuleEnabled("chat-color")) {
-                String coloredMessage = chatColorManager.applyColor(player, message);
-                event.setMessage(coloredMessage);
+        }
+        // Note: Chat colors are handled by the HIGHEST priority handler to ensure LPC compatibility
+    }
+
+    /**
+     * Secondary event handler for chat colors only - runs AFTER LPC
+     * This ensures compatibility with LPC while still applying our chat colors
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerChatColors(AsyncPlayerChatEvent event) {
+        // Only apply chat colors if the event hasn't been cancelled and we're not handling full chat formatting
+        if (event.isCancelled() || moduleManager.isModuleEnabled("chat")) {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        String message = event.getMessage();
+        String format = event.getFormat();
+
+        // Check if this is a special chat that should be ignored
+        if (isSpecialChat(event, player, message, format)) {
+            return;
+        }
+
+        // Apply chat colors as a final step, after LPC has done its work
+        if (moduleManager.isModuleEnabled("chat-color")) {
+            String coloredMessage = chatColorManager.applyColor(player, message);
+            event.setMessage(coloredMessage);
+            
+            if (plugin.getConfig().getBoolean("debug", false)) {
+                plugin.getLogger().info("Applied chat colors after LPC: " + coloredMessage);
             }
         }
     }
@@ -95,27 +132,16 @@ public class ChatListener implements Listener {
 
 
         // Split the format by the player name to insert the interactive component
-        if (format.contains(playerDisplayName)) {
-            String[] parts = format.split(Pattern.quote(playerDisplayName), 2);
-            
-            // Add the part before player name
-            if (parts.length > 0 && !parts[0].isEmpty()) {
-                fullMessage.addExtra(new TextComponent(parts[0]));
-            }
-            
-            // Add the interactive player name
-            fullMessage.addExtra(playerNameComponent);
-            
-            // Add the part after player name
-            if (parts.length > 1 && !parts[1].isEmpty()) {
-                fullMessage.addExtra(new TextComponent(parts[1]));
-            }
-        } else {
-            // Fallback: just add the format as is (shouldn't happen normally)
+        boolean nameInserted = insertPlayerNameComponent(format, playerDisplayName, playerNameComponent, fullMessage);
+        
+        if (!nameInserted) {
+            // Fallback: just add the format as is
             fullMessage.addExtra(new TextComponent(format));
-            System.out.println("Warning: Chat format does not contain player name placeholder. Using fallback format.");
-            System.out.println("playerDisplayName: " + playerDisplayName);
-            System.out.println("format: " + format);
+            if (plugin.getConfig().getBoolean("debug", false)) {
+                plugin.getLogger().warning("Could not insert player name component. Using fallback format.");
+                plugin.getLogger().info("playerDisplayName: " + playerDisplayName);
+                plugin.getLogger().info("format: " + format);
+            }
         }
 
         // Broadcast to all players
@@ -240,28 +266,10 @@ public class ChatListener implements Listener {
             String playerDisplayName = getPlayerDisplayName(player);
             
             if (moduleManager.isModuleEnabled("chat") && !format.isEmpty()) {
-                // Split the format by the player name to insert the interactive component
-                if (format.contains(playerDisplayName)) {
-                    String[] formatParts = format.split(Pattern.quote(playerDisplayName), 2);
-                    
-                    // Add the part before player name
-                    if (formatParts.length > 0 && !formatParts[0].isEmpty()) {
-                        fullMessage.addExtra(new TextComponent(formatParts[0]));
-                    }
-                    
-                    // Add the interactive player name
-                    fullMessage.addExtra(createPlayerNameComponent(player));
-                    
-                    // Add the part after player name (before message)
-                    if (formatParts.length > 1) {
-                        String afterName = formatParts[1];
-                        // Remove any %message% placeholder from the after-name part
-                        afterName = afterName.replace("%message%", "");
-                        if (!afterName.isEmpty()) {
-                            fullMessage.addExtra(new TextComponent(afterName));
-                        }
-                    }
-                } else {
+                // Use improved method to insert player name component for chat items
+                boolean nameInserted = insertPlayerNameComponentForItems(format, playerDisplayName, createPlayerNameComponent(player), fullMessage);
+                
+                if (!nameInserted) {
                     // Fallback: add format without player name replacement
                     String formatWithoutMessage = format.replace("%message%", "");
                     if (!formatWithoutMessage.isEmpty()) {
@@ -306,14 +314,11 @@ public class ChatListener implements Listener {
         // Create hover text with item details
         List<String> hoverText = new ArrayList<>();
         hoverText.add(ChatColor.translateAlternateColorCodes('&', "&6" + itemName));
-        hoverText.add(ChatColor.translateAlternateColorCodes('&', "&7Amount: &f" + item.getAmount()));
-        hoverText.add(ChatColor.translateAlternateColorCodes('&', "&7Type: &f" + item.getType().name()));
         
         if (item.hasItemMeta()) {
             ItemMeta meta = item.getItemMeta();
             if (meta.hasLore()) {
                 hoverText.add("");
-                hoverText.add(ChatColor.translateAlternateColorCodes('&', "&7Lore:"));
                 for (String lore : meta.getLore()) {
                     hoverText.add(ChatColor.translateAlternateColorCodes('&', "&f" + lore));
                 }
@@ -523,7 +528,8 @@ public class ChatListener implements Listener {
                     if (user != null) {
                         String nickname = user.getFormattedNickname();
                         if (nickname != null && !nickname.isEmpty()) {
-                            return nickname;
+                            // Apply our own color system to the nickname to ensure consistency
+                            return Util.color(nickname);
                         }
                     }
                 }
@@ -594,5 +600,315 @@ public class ChatListener implements Listener {
         long cooldownTime = configManager.getChatItemCooldown() * 1000L;
         long timeLeft = cooldownTime - (System.currentTimeMillis() - cooldowns.get(playerId));
         return Math.max(0, timeLeft / 1000);
+    }
+
+    /**
+     * Determines if the chat event is from a special chat (like island chat, gang chat, etc.)
+     * that should be ignored by ZenUtils chat formatting and colors.
+     * Compatible with LPC (LuckPerms Chat) and other chat formatting plugins.
+     * 
+     * @param event The chat event
+     * @param player The player who sent the message
+     * @param message The message content
+     * @param format The current chat format
+     * @return true if this is a special chat that should be ignored
+     */
+    private boolean isSpecialChat(AsyncPlayerChatEvent event, Player player, String message, String format) {
+        // If global-chat-only is enabled, check if this looks like a special chat
+        if (configManager.isGlobalChatOnly()) {
+            
+            // Method 1: Check if the format contains any ignored prefixes
+            List<String> ignoredPrefixes = configManager.getIgnoredChatPrefixes();
+            for (String prefix : ignoredPrefixes) {
+                if (format.contains(prefix)) {
+                    if (plugin.getConfig().getBoolean("debug", false)) {
+                        plugin.getLogger().info("Ignoring chat with format containing prefix: " + prefix);
+                    }
+                    return true;
+                }
+            }
+            
+            // Method 2: Check if the message itself contains ignored prefixes
+            for (String prefix : ignoredPrefixes) {
+                if (message.startsWith(prefix)) {
+                    if (plugin.getConfig().getBoolean("debug", false)) {
+                        plugin.getLogger().info("Ignoring chat with message starting with prefix: " + prefix);
+                    }
+                    return true;
+                }
+            }
+            
+            // Method 3: Check event recipients (LPC and special chats often limit recipients)
+            int totalOnline = Bukkit.getOnlinePlayers().size();
+            int recipients = event.getRecipients().size();
+            
+            // If significantly fewer recipients than online players, likely a special chat
+            if (recipients < totalOnline * 0.8 && recipients > 0) {
+                if (plugin.getConfig().getBoolean("debug", false)) {
+                    plugin.getLogger().info("Ignoring chat with limited recipients: " + recipients + "/" + totalOnline);
+                }
+                return true;
+            }
+            
+            // Method 4: Analyze format structure (used in multiple checks)
+            boolean hasStandardPlaceholders = format.contains("%1$s") || format.contains("%2$s") || 
+                                            format.contains("{0}") || format.contains("{1}") || 
+                                            format.contains("%s");
+            
+            // Check if format has complex LuckPerms patterns (indicating LPC usage)
+            boolean hasLuckPermsPatterns = format.contains("%luckperms_") || 
+                                         format.contains("%group%") || 
+                                         format.contains("%prefix%") || 
+                                         format.contains("%suffix%");
+            
+            // Method 5: LPC (LuckPerms Chat) compatibility checks
+            if (configManager.isLPCCompatibilityEnabled()) {
+                // If no standard placeholders but has LuckPerms patterns, likely LPC handling special chat
+                if (!hasStandardPlaceholders && hasLuckPermsPatterns) {
+                    if (plugin.getConfig().getBoolean("debug", false)) {
+                        plugin.getLogger().info("Ignoring chat with LPC-style format: " + format);
+                    }
+                    return true;
+                }
+                
+                // Check for LPC-specific patterns in special chats
+                if (format.matches(".*%luckperms_.*\\[(Island|Gang|Guild|Party|Local|Staff|Admin|G|I)\\].*")) {
+                    if (plugin.getConfig().getBoolean("debug", false)) {
+                        plugin.getLogger().info("Ignoring LPC special chat with pattern: " + format);
+                    }
+                    return true;
+                }
+            }
+            
+            // Method 6: Check for common special chat patterns in format
+            if (format.matches(".*\\[(Island|Gang|Guild|Party|Local|Staff|Admin)\\].*")) {
+                if (plugin.getConfig().getBoolean("debug", false)) {
+                    plugin.getLogger().info("Ignoring chat with special chat pattern in format: " + format);
+                }
+                return true;
+            }
+            
+            // Method 7: Check for non-standard format structure (likely from another chat plugin)
+            if (!hasStandardPlaceholders && !format.contains("%player_name%") && !format.contains("%message%")) {
+                if (plugin.getConfig().getBoolean("debug", false)) {
+                    plugin.getLogger().info("Ignoring chat with non-standard format structure: " + format);
+                }
+                return true;
+            }
+        }
+        
+        // Debug: Log detailed info about unrecognized chats when debug is enabled
+        if (plugin.getConfig().getBoolean("debug", false)) {
+            plugin.getLogger().info("Allowing chat - Format: '" + format + "' | Recipients: " + event.getRecipients().size() + "/" + Bukkit.getOnlinePlayers().size());
+        }
+        
+        return false; // This appears to be global chat, allow ZenUtils to handle it
+    }
+    
+    /**
+     * Utility method to help diagnose chat format issues with LPC and other plugins.
+     * Call this method with /zenutils debug-chat to see current chat information.
+     */
+    public void debugChatInfo(Player player) {
+        if (!player.hasPermission("zenutils.admin")) {
+            return;
+        }
+        
+        player.sendMessage("§6=== ZenUtils Chat Debug ===");
+        player.sendMessage("§7LPC Compatibility: §e" + configManager.isLPCCompatibilityEnabled());
+        player.sendMessage("§7Global Chat Only: §e" + configManager.isGlobalChatOnly());
+        player.sendMessage("§7Ignored Prefixes: §e" + String.join(", ", configManager.getIgnoredChatPrefixes()));
+        player.sendMessage("§7Debug Mode: §e" + plugin.getConfig().getBoolean("debug", false));
+        player.sendMessage("§c§lNote: §cSend a chat message to see format detection in console!");
+    }
+    
+    /**
+     * Improved method to insert player name component that handles nicknames with colors properly
+     */
+    private boolean insertPlayerNameComponent(String format, String playerDisplayName, TextComponent playerNameComponent, TextComponent fullMessage) {
+        // Method 1: Try direct contains and split (works for simple cases)
+        if (format.contains(playerDisplayName)) {
+            String[] parts = format.split(Pattern.quote(playerDisplayName), 2);
+            
+            // Add the part before player name
+            if (parts.length > 0 && !parts[0].isEmpty()) {
+                fullMessage.addExtra(new TextComponent(parts[0]));
+            }
+            
+            // Add the interactive player name
+            fullMessage.addExtra(playerNameComponent);
+            
+            // Add the part after player name
+            if (parts.length > 1 && !parts[1].isEmpty()) {
+                fullMessage.addExtra(new TextComponent(parts[1]));
+            }
+            
+            return true;
+        }
+        
+        // Method 2: Compare without colors (for nicknames with color codes)
+        String formatNoColors = ChatColor.stripColor(format);
+        String nameNoColors = ChatColor.stripColor(playerDisplayName);
+        
+        if (formatNoColors.contains(nameNoColors)) {
+            // Find the position in the stripped version
+            int startPos = formatNoColors.indexOf(nameNoColors);
+            int endPos = startPos + nameNoColors.length();
+            
+            // Now find the corresponding positions in the original colored format
+            String beforeName = getSubstringByStrippedPosition(format, 0, startPos);
+            String afterName = getSubstringByStrippedPosition(format, endPos, formatNoColors.length());
+            
+            // Add the part before player name
+            if (beforeName != null && !beforeName.isEmpty()) {
+                fullMessage.addExtra(new TextComponent(beforeName));
+            }
+            
+            // Add the interactive player name
+            fullMessage.addExtra(playerNameComponent);
+            
+            // Add the part after player name
+            if (afterName != null && !afterName.isEmpty()) {
+                fullMessage.addExtra(new TextComponent(afterName));
+            }
+            
+            return true;
+        }
+        
+        return false; // Could not insert player name component
+    }
+    
+    /**
+     * Get substring from colored text based on positions in the stripped version
+     */
+    private String getSubstringByStrippedPosition(String coloredText, int strippedStart, int strippedEnd) {
+        StringBuilder result = new StringBuilder();
+        int strippedPos = 0;
+        
+        for (int i = 0; i < coloredText.length(); i++) {
+            char c = coloredText.charAt(i);
+            
+            // Check for Bukkit color codes (§ followed by a character)
+            if (c == '§' && i + 1 < coloredText.length()) {
+                // Include color code in result if we're in the target range
+                if (strippedPos >= strippedStart && strippedPos < strippedEnd) {
+                    result.append(c);
+                    if (i + 1 < coloredText.length()) {
+                        result.append(coloredText.charAt(i + 1));
+                    }
+                }
+                i++; // Skip the color code character
+                continue;
+            }
+            
+            // Check for hex color codes (&#RRGGBB or #RRGGBB)
+            if (c == '&' && i + 1 < coloredText.length() && coloredText.charAt(i + 1) == '#' && i + 7 < coloredText.length()) {
+                // Include hex color code in result if we're in the target range
+                if (strippedPos >= strippedStart && strippedPos < strippedEnd) {
+                    // Include &#RRGGBB (8 characters total)
+                    for (int j = 0; j < 8 && i + j < coloredText.length(); j++) {
+                        result.append(coloredText.charAt(i + j));
+                    }
+                }
+                i += 7; // Skip the hex color code
+                continue;
+            }
+            
+            // Check for simple hex color codes (#RRGGBB)
+            if (c == '#' && i + 6 < coloredText.length()) {
+                boolean isHex = true;
+                for (int j = 1; j <= 6; j++) {
+                    char hexChar = coloredText.charAt(i + j);
+                    if (!((hexChar >= '0' && hexChar <= '9') || (hexChar >= 'a' && hexChar <= 'f') || (hexChar >= 'A' && hexChar <= 'F'))) {
+                        isHex = false;
+                        break;
+                    }
+                }
+                
+                if (isHex) {
+                    // Include hex color code in result if we're in the target range
+                    if (strippedPos >= strippedStart && strippedPos < strippedEnd) {
+                        // Include #RRGGBB (7 characters total)
+                        for (int j = 0; j < 7 && i + j < coloredText.length(); j++) {
+                            result.append(coloredText.charAt(i + j));
+                        }
+                    }
+                    i += 6; // Skip the hex color code
+                    continue;
+                }
+            }
+            
+            // Regular character - check if it's in our target range
+            if (strippedPos >= strippedStart && strippedPos < strippedEnd) {
+                result.append(c);
+            }
+            
+            // Only increment position for visible characters
+            strippedPos++;
+        }
+        
+        return result.toString();
+    }
+    
+    /**
+     * Specialized version for chat items that also removes %message% placeholder
+     */
+    private boolean insertPlayerNameComponentForItems(String format, String playerDisplayName, TextComponent playerNameComponent, TextComponent fullMessage) {
+        // Method 1: Try direct contains and split (works for simple cases)
+        if (format.contains(playerDisplayName)) {
+            String[] parts = format.split(Pattern.quote(playerDisplayName), 2);
+            
+            // Add the part before player name
+            if (parts.length > 0 && !parts[0].isEmpty()) {
+                fullMessage.addExtra(new TextComponent(parts[0]));
+            }
+            
+            // Add the interactive player name
+            fullMessage.addExtra(playerNameComponent);
+            
+            // Add the part after player name (remove %message% placeholder)
+            if (parts.length > 1) {
+                String afterName = parts[1].replace("%message%", "");
+                if (!afterName.isEmpty()) {
+                    fullMessage.addExtra(new TextComponent(afterName));
+                }
+            }
+            
+            return true;
+        }
+        
+        // Method 2: Compare without colors (for nicknames with color codes)
+        String formatNoColors = ChatColor.stripColor(format);
+        String nameNoColors = ChatColor.stripColor(playerDisplayName);
+        
+        if (formatNoColors.contains(nameNoColors)) {
+            // Find the position in the stripped version
+            int startPos = formatNoColors.indexOf(nameNoColors);
+            int endPos = startPos + nameNoColors.length();
+            
+            // Now find the corresponding positions in the original colored format
+            String beforeName = getSubstringByStrippedPosition(format, 0, startPos);
+            String afterName = getSubstringByStrippedPosition(format, endPos, formatNoColors.length());
+            
+            // Add the part before player name
+            if (beforeName != null && !beforeName.isEmpty()) {
+                fullMessage.addExtra(new TextComponent(beforeName));
+            }
+            
+            // Add the interactive player name
+            fullMessage.addExtra(playerNameComponent);
+            
+            // Add the part after player name (remove %message% placeholder)
+            if (afterName != null && !afterName.isEmpty()) {
+                afterName = afterName.replace("%message%", "");
+                if (!afterName.isEmpty()) {
+                    fullMessage.addExtra(new TextComponent(afterName));
+                }
+            }
+            
+            return true;
+        }
+        
+        return false; // Could not insert player name component
     }
 }

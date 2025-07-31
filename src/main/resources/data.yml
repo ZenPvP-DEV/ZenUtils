@@ -1,0 +1,33 @@
+# Player Data Storage File - ZenUtils
+# This file stores the tags and titles assigned to players
+# Data is organized by player UUID for persistence across server restarts
+
+# Data structure:
+# players:
+#   player-uuid:
+#     tag: "tag_id"      # Selected tag ID (optional)
+#     title: "title_id"  # Selected title ID (optional)
+
+# Auto-save configuration
+save-settings:
+  # Auto-save interval in minutes (0 = disabled)
+  auto-save-interval: 5
+  # Save when a player quits the server
+  save-on-quit: true
+  # Save when the server shuts down
+  save-on-shutdown: true
+
+# Player data storage
+players:
+  # Example structure (will be filled automatically):
+  # 550e8400-e29b-41d4-a716-446655440000:
+  #   tag: "vip"
+  #   title: "warrior"
+  #   last-updated: 1704067200000  # Last modification timestamp
+  #   player-name: "ExamplePlayer"  # Player name for reference (non-critical)
+
+# Statistics and debug information
+metadata:
+  version: "1.0"
+  last-save: 0
+  total-players: 0 
