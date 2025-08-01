@@ -435,26 +435,29 @@ public class ChatListener implements Listener {
             format = format.replace("%zenutils_player_tag%", "");
         }
 
-        // Apply LuckPerms placeholders if available
-        if (Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
-            try {
-                LuckPerms luckPerms = LuckPermsProvider.get();
-                User user = luckPerms.getUserManager().getUser(player.getUniqueId());
-                if (user != null) {
-                    String prefix = user.getCachedData().getMetaData().getPrefix();
-                    String suffix = user.getCachedData().getMetaData().getSuffix();
-                    
-                    format = format.replace("%luckperms_prefix%", prefix != null ? prefix : "");
-                    format = format.replace("%luckperms_suffix%", suffix != null ? suffix : "");
+        // Apply LuckPerms placeholders ONLY if LPC is not handling them
+        if (shouldHandleLuckPermsPlaceholders()) {
+            if (Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
+                try {
+                    LuckPerms luckPerms = LuckPermsProvider.get();
+                    User user = luckPerms.getUserManager().getUser(player.getUniqueId());
+                    if (user != null) {
+                        String prefix = user.getCachedData().getMetaData().getPrefix();
+                        String suffix = user.getCachedData().getMetaData().getSuffix();
+                        
+                        format = format.replace("%luckperms_prefix%", prefix != null ? prefix : "");
+                        format = format.replace("%luckperms_suffix%", suffix != null ? suffix : "");
+                    }
+                } catch (Exception e) {
+                    format = format.replace("%luckperms_prefix%", "");
+                    format = format.replace("%luckperms_suffix%", "");
                 }
-            } catch (Exception e) {
+            } else {
                 format = format.replace("%luckperms_prefix%", "");
                 format = format.replace("%luckperms_suffix%", "");
             }
-        } else {
-            format = format.replace("%luckperms_prefix%", "");
-            format = format.replace("%luckperms_suffix%", "");
         }
+        // If LPC is detected, leave LuckPerms placeholders for LPC to handle
 
         // Apply PlaceholderAPI if available
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -482,26 +485,29 @@ public class ChatListener implements Listener {
             format = format.replace("%zenutils_player_tag%", "");
         }
 
-        // Apply LuckPerms placeholders if available
-        if (Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
-            try {
-                LuckPerms luckPerms = LuckPermsProvider.get();
-                User user = luckPerms.getUserManager().getUser(player.getUniqueId());
-                if (user != null) {
-                    String prefix = user.getCachedData().getMetaData().getPrefix();
-                    String suffix = user.getCachedData().getMetaData().getSuffix();
-                    
-                    format = format.replace("%luckperms_prefix%", prefix != null ? prefix : "");
-                    format = format.replace("%luckperms_suffix%", suffix != null ? suffix : "");
+        // Apply LuckPerms placeholders ONLY if LPC is not handling them
+        if (shouldHandleLuckPermsPlaceholders()) {
+            if (Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
+                try {
+                    LuckPerms luckPerms = LuckPermsProvider.get();
+                    User user = luckPerms.getUserManager().getUser(player.getUniqueId());
+                    if (user != null) {
+                        String prefix = user.getCachedData().getMetaData().getPrefix();
+                        String suffix = user.getCachedData().getMetaData().getSuffix();
+                        
+                        format = format.replace("%luckperms_prefix%", prefix != null ? prefix : "");
+                        format = format.replace("%luckperms_suffix%", suffix != null ? suffix : "");
+                    }
+                } catch (Exception e) {
+                    format = format.replace("%luckperms_prefix%", "");
+                    format = format.replace("%luckperms_suffix%", "");
                 }
-            } catch (Exception e) {
+            } else {
                 format = format.replace("%luckperms_prefix%", "");
                 format = format.replace("%luckperms_suffix%", "");
             }
-        } else {
-            format = format.replace("%luckperms_prefix%", "");
-            format = format.replace("%luckperms_suffix%", "");
         }
+        // If LPC is detected, leave LuckPerms placeholders for LPC to handle
 
         // Apply PlaceholderAPI if available
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -614,6 +620,24 @@ public class ChatListener implements Listener {
      * @return true if this is a special chat that should be ignored
      */
     private boolean isSpecialChat(AsyncPlayerChatEvent event, Player player, String message, String format) {
+        // Check MoltenGangs gang chat first
+        if (plugin.getMoltenGangsHook().isMoltenGangsEnabled() && 
+            plugin.getMoltenGangsHook().isPlayerInGangChat(player)) {
+            if (plugin.getConfig().getBoolean("debug", false)) {
+                plugin.getLogger().info("ChatListener: Ignoring gang chat message from " + player.getName());
+            }
+            return true; // This is gang chat, ignore it
+        }
+        
+        // Check SuperiorSkyblock2 island chat
+        if (plugin.getSuperiorSkyblockHook().isSuperiorSkyblockEnabled() && 
+            plugin.getSuperiorSkyblockHook().isPlayerInIslandChat(player)) {
+            if (plugin.getConfig().getBoolean("debug", false)) {
+                plugin.getLogger().info("ChatListener: Ignoring island chat message from " + player.getName());
+            }
+            return true; // This is island chat, ignore it
+        }
+        
         // If global-chat-only is enabled, check if this looks like a special chat
         if (configManager.isGlobalChatOnly()) {
             
@@ -706,6 +730,31 @@ public class ChatListener implements Listener {
     }
     
     /**
+     * Check if ZenUtils should handle LuckPerms placeholders directly
+     * Returns false if LPC is detected and should handle LuckPerms placeholders instead
+     */
+    private boolean shouldHandleLuckPermsPlaceholders() {
+        // If LPC compatibility is disabled, always handle LuckPerms placeholders
+        if (!configManager.isLPCCompatibilityEnabled()) {
+            return true;
+        }
+        
+        // Check if LPC plugin is installed (common LPC plugin names)
+        boolean lpcDetected = Bukkit.getPluginManager().isPluginEnabled("LPC") ||
+                             Bukkit.getPluginManager().isPluginEnabled("LuckPermsChat") ||
+                             Bukkit.getPluginManager().isPluginEnabled("LuckPerms-Chat");
+        
+        if (lpcDetected && plugin.getConfig().getBoolean("debug", false)) {
+            plugin.getLogger().info("LPC detected - ZenUtils will not handle LuckPerms placeholders directly");
+        }
+        
+        // If LPC is detected, let LPC handle LuckPerms placeholders
+        return !lpcDetected;
+    }
+    
+
+    
+    /**
      * Utility method to help diagnose chat format issues with LPC and other plugins.
      * Call this method with /zenutils debug-chat to see current chat information.
      */
@@ -719,6 +768,31 @@ public class ChatListener implements Listener {
         player.sendMessage("§7Global Chat Only: §e" + configManager.isGlobalChatOnly());
         player.sendMessage("§7Ignored Prefixes: §e" + String.join(", ", configManager.getIgnoredChatPrefixes()));
         player.sendMessage("§7Debug Mode: §e" + plugin.getConfig().getBoolean("debug", false));
+        
+        // LPC and LuckPerms detection
+        boolean lpcDetected = Bukkit.getPluginManager().isPluginEnabled("LPC") ||
+                             Bukkit.getPluginManager().isPluginEnabled("LuckPermsChat") ||
+                             Bukkit.getPluginManager().isPluginEnabled("LuckPerms-Chat");
+        boolean luckPermsEnabled = Bukkit.getPluginManager().isPluginEnabled("LuckPerms");
+        
+        player.sendMessage("§7LPC Plugin Detected: §e" + lpcDetected);
+        player.sendMessage("§7LuckPerms Plugin: §e" + luckPermsEnabled);
+        player.sendMessage("§7ZenUtils Handles LuckPerms Placeholders: §e" + shouldHandleLuckPermsPlaceholders());
+        
+        // MoltenGangs detection
+        boolean moltenGangsEnabled = plugin.getMoltenGangsHook().isMoltenGangsEnabled();
+        player.sendMessage("§7MoltenGangs Plugin: §e" + moltenGangsEnabled);
+        if (moltenGangsEnabled) {
+            player.sendMessage("§7MoltenGangs Hook Status: §e" + plugin.getMoltenGangsHook().getDebugInfo());
+        }
+        
+        // SuperiorSkyblock2 detection
+        boolean superiorSkyblockEnabled = plugin.getSuperiorSkyblockHook().isSuperiorSkyblockEnabled();
+        player.sendMessage("§7SuperiorSkyblock2 Plugin: §e" + superiorSkyblockEnabled);
+        if (superiorSkyblockEnabled) {
+            player.sendMessage("§7SuperiorSkyblock2 Hook Status: §e" + plugin.getSuperiorSkyblockHook().getDebugInfo());
+        }
+        
         player.sendMessage("§c§lNote: §cSend a chat message to see format detection in console!");
     }
     

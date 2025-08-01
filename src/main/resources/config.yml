@@ -20,6 +20,9 @@ chat:
   # %player_name% will be replaced with EssentialsX display name if available
   # %zenutils_player_tag% will be replaced with the player's selected tag
   # %zenutils_player_title% will be replaced with the player's selected title
+  # %luckperms_prefix% and %luckperms_suffix% are handled automatically:
+  #   - If LPC is detected, LPC handles these placeholders
+  #   - If LPC is not detected, ZenUtils handles them directly
   format: "%luckperms_prefix%%zenutils_player_title%%zenutils_player_tag%%player_name%%luckperms_suffix%&7: %message%"
   # Enable/disable chat formatting
   enabled: true
@@ -49,6 +52,18 @@ chat:
   # Options: "early" (LOWEST), "normal" (HIGH), "late" (HIGHEST)
   # For LPC compatibility, use "normal" or "late"
   event-priority: "normal"
+  
+  # MoltenGangs integration - automatically detects and ignores gang chat messages
+  # This prevents gang chat messages from being processed in global chat
+  molten-gangs:
+    enabled: true
+    debug: false  # Enable to see detailed gang chat detection logs
+    
+  # SuperiorSkyblock2 integration - automatically detects and ignores island chat messages
+  # This prevents island chat messages from being processed in global chat
+  superior-skyblock:
+    enabled: true
+    debug: false  # Enable to see detailed island chat detection logs
 
 # Chat Item Configuration
 chat-item:

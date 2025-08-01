@@ -4,6 +4,8 @@ import com.mchelpers.zenutils.commands.ChatColorCommand;
 import com.mchelpers.zenutils.commands.TagsCommand;
 import com.mchelpers.zenutils.commands.TitlesCommand;
 import com.mchelpers.zenutils.commands.ZenUtilsCommand;
+import com.mchelpers.zenutils.hooks.MoltenGangsHook;
+import com.mchelpers.zenutils.hooks.SuperiorSkyblockHook;
 import com.mchelpers.zenutils.listeners.ChatListener;
 import com.mchelpers.zenutils.listeners.GUIListener;
 import com.mchelpers.zenutils.managers.*;
@@ -24,6 +26,8 @@ public final class ZenUtils extends JavaPlugin {
     private GUIManager guiManager;
     private ChatListener chatListener;
     private ZenUtilsExpansion placeholderExpansion;
+    private MoltenGangsHook moltenGangsHook;
+    private SuperiorSkyblockHook superiorSkyblockHook;
 
     @Override
     public void onEnable() {
@@ -42,6 +46,10 @@ public final class ZenUtils extends JavaPlugin {
         
         // Initialize GUI manager last since it depends on other managers
         this.guiManager = new GUIManager(this);
+        
+        // Initialize hooks
+        this.moltenGangsHook = new MoltenGangsHook(this);
+        this.superiorSkyblockHook = new SuperiorSkyblockHook(this);
         
         // Register listeners
         registerListeners();
@@ -185,5 +193,13 @@ public final class ZenUtils extends JavaPlugin {
 
     public ChatListener getChatListener() {
         return chatListener;
+    }
+    
+    public MoltenGangsHook getMoltenGangsHook() {
+        return moltenGangsHook;
+    }
+    
+    public SuperiorSkyblockHook getSuperiorSkyblockHook() {
+        return superiorSkyblockHook;
     }
 }

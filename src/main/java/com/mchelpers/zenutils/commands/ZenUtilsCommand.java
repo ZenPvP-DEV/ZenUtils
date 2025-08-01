@@ -51,6 +51,7 @@ public class ZenUtilsCommand implements CommandExecutor, TabCompleter {
             case "gradients":
                 showGradientExamples(sender);
                 break;
+
             default:
                 sendHelpMessage(sender);
                 break;
@@ -81,6 +82,7 @@ public class ZenUtilsCommand implements CommandExecutor, TabCompleter {
             "&e/zenutils modules &7- Show detailed module status\n" +
             "&e/zenutils debug-chat &7- Debug chat format issues (LPC compatibility)\n" +
             "&e/zenutils gradients &7- Show MiniMessage gradient examples\n" +
+            "&e/zenutils explore-molten &7- Explore MoltenGangs structure (Admin only)\n" +
             "&e/zenutils help &7- Show this help message\n" +
             "&e/chatcolor &7- Manage your chat colors\n" +
             "&e/tags &7- Manage your player tags\n" +
